@@ -269,7 +269,7 @@ a.devops,.relbtns a{text-decoration:none}
 .prow .v{font-weight:400;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .prow .v i{font-style:normal;font-weight:400;color:var(--doc-content-alternate)}
 .prow .sw{width:12px;height:12px;border-radius:3px;border:1px solid #B3B3B3;flex:none}
-.vbox .vt.nest .nbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.vt.nest .nbody>span:first-child a{text-decoration:none}.vt.nest .nbody>span:first-child a:hover{text-decoration:underline}.vt.nest .nsub{font-weight:400}.vt.nest .ndot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:4px;background:var(--doc-surface-warning)}
+.vbox .vt.nest .nbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.vt.nest .nbody>span:first-child a{text-decoration:none}.vt.nest .nbody>span:first-child a:hover{text-decoration:underline}.vt.nest .nsub{font-weight:400}.vbox:has(.nsub){background:color-mix(in srgb,var(--doc-surface-warning) 18%,transparent);border-color:color-mix(in srgb,var(--doc-surface-warning) 60%,transparent)}
 .prow.chg{box-shadow:inset 3px 0 0 var(--doc-surface-warning);padding-left:11px;border-radius:0 6px 6px 0}
 /* only the new value of a change is bold */
 .prow.chg .v{font-weight:700}
@@ -613,7 +613,7 @@ const rbPbi=plat=>plat==="iOS"?2491574:2491615;
 const NEST_IC='<svg class="nic" viewBox="0 0 16 16" role="img" aria-label="Nested component"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const RB_LINK='<a href="#regular-button">Regular Button</a>';
 /* a button dependency is shown as a link to its component: its props are never repeated in the parent */
-const nested=modern=>[{box:NEST_IC+`<span class="nbody"><span>${RB_LINK}</span>`+(modern?`<span class="nsub">Updated in <a href="#pbi-${rbPbi(PBI.platform)}">PBI ${rbPbi(PBI.platform)}</a></span>`:"")+"</span>"+(modern?'<i class="ndot" role="img" aria-label="Needs update" title="Needs update"></i>':""),nest:1},{end:1}];
+const nested=modern=>[{box:NEST_IC+`<span class="nbody"><span>${RB_LINK}</span>`+(modern?`<span class="nsub">Updated in <a href="#pbi-${rbPbi(PBI.platform)}">PBI ${rbPbi(PBI.platform)}</a></span>`:"")+"</span>",nest:1},{end:1}];
 const bgButtons=s=>[s.first,s.second,"tertiary"].slice(0,+s.buttons);
 const BGT={stacked:"STACKED",sideBySideEqual:"SIDE_BY_SIDE_EQUAL",sideBySidePartial:"SIDE_BY_SIDE_PARTIAL"};
 const bg=(title,layoutType,first,second,buttons)=>({title,state:{layoutType,buttons:String(buttons||2),first,second}});
