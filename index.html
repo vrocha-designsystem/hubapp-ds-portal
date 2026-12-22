@@ -264,6 +264,7 @@ a.devops,.relbtns a{text-decoration:none}
 .vbox{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--doc-border-default);border-radius:12px}
 .nlink{font-size:12px}
 .vbox .vt{font:700 14px/1.25 var(--font-content);color:var(--doc-content-default)}
+.vbox .vt.nest{display:flex;align-items:flex-start;gap:8px}.vt.nest .nic{width:16px;height:16px;flex:none;margin-top:1px}.vt.nest a{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .prow .k{color:var(--doc-content-alternate)}
 .prow .v{font-weight:400;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .prow .v i{font-style:normal;font-weight:400;color:var(--doc-content-alternate)}
@@ -591,7 +592,7 @@ function mountComposite(host,doc,modern){
   function panel(){
     const it=st.sel!=null?G.items[st.sel]:null,rows=doc.rows(it&&it.state,modern);
     q(".lname").textContent=doc.kit;q(".ltype").textContent=it?"Component, "+it.title:"Component, all variations";
-    q(".props").innerHTML=rows.map(r=>r.box?`<div class="vbox" data-hl="btn"><div class="vt">${r.box}</div>`:r.end?"</div>":r.a?`<a class="nlink" href="${r.a}">${r.t}</a>`:r.h?`<h3>${r.h}</h3>`:`<button type="button" class="prow${r.chg?" chg":""}" data-hl="${r.hl||""}" data-copy="${r.val}"><span class="k">${r.k}</span><span class="v">${r.was?`<span class="was">${r.was}</span><span class="arr" aria-label="becomes">\u2192</span>`:""}${r.val}${r.note?`<i>${r.note}</i>`:""}</span></button>`).join("");
+    q(".props").innerHTML=rows.map(r=>r.box?`<div class="vbox" data-hl="btn"><div class="vt${r.nest?" nest":""}">${r.box}</div>`:r.end?"</div>":r.a?`<a class="nlink" href="${r.a}">${r.t}</a>`:r.h?`<h3>${r.h}</h3>`:`<button type="button" class="prow${r.chg?" chg":""}" data-hl="${r.hl||""}" data-copy="${r.val}"><span class="k">${r.k}</span><span class="v">${r.was?`<span class="was">${r.was}</span><span class="arr" aria-label="becomes">\u2192</span>`:""}${r.val}${r.note?`<i>${r.note}</i>`:""}</span></button>`).join("");
     const nc=rows.filter(r=>r.chg).length,ne=q(".nchg");ne.hidden=!modern;ne.textContent=nc?nc+(nc===1?" change":" changes")+" in this PBI":"No changes here in this PBI";ne.classList.toggle("none",!nc);
   }
   const pick=e=>{for(let i=0;i<mnts.length;i++){const r=mnts[i].getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return i}return null};
@@ -608,7 +609,8 @@ function mountComposite(host,doc,modern){
 /* the nested Regular Button: the only thing the New UI PBIs change in the composite components */
 /* the nested Regular Button is not a change of the composite PBI: it was updated in its own PBI, and the box points to it */
 const rbPbi=plat=>plat==="iOS"?2491574:2491615;
-const nested=modern=>[{box:"Regular Button"},{k:"Corner radius",val:modern?"RadiusFull":"4",hl:"rad"}].concat(modern?[{a:"#pbi-"+rbPbi(PBI.platform),t:"Updated in Regular Button, PBI "+rbPbi(PBI.platform)}]:[],[{end:1}]);
+const NEST_IC='<svg class="nic" viewBox="0 0 16 16" role="img" aria-label="Nested component"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const nested=modern=>[{box:NEST_IC+"<span>Regular Button"+(modern?` updated in <a href="#pbi-${rbPbi(PBI.platform)}">PBI ${rbPbi(PBI.platform)}</a>`:"")+"</span>",nest:1},{k:"Corner radius",val:modern?"RadiusFull":"4",hl:"rad"},{end:1}];
 const bgButtons=s=>[s.first,s.second,"tertiary"].slice(0,+s.buttons);
 const BGT={stacked:"STACKED",sideBySideEqual:"SIDE_BY_SIDE_EQUAL",sideBySidePartial:"SIDE_BY_SIDE_PARTIAL"};
 const bg=(title,layoutType,first,second,buttons)=>({title,state:{layoutType,buttons:String(buttons||2),first,second}});
