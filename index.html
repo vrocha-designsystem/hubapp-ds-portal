@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUB App DS portal example</title>
+<meta name="claude:search" content="Example page of a design system documentation portal for the HUB App Regular Button, with light and dark modes. It has a live button preview with variant and state controls, handoff specs with measures and callouts, a properties table, and a second view opened by a deep link that shows only what one PBI changes, with the Available and Upcoming specs side by side. Component docs, design system portal, changelog by work item.">
+<script>(function(){var m="auto";try{m=localStorage.getItem("hubds-mode")||"auto"}catch(e){}document.documentElement.dataset.mode=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"})();</script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+:root{
+  /* Doc chrome tokens (--doc-*), kept apart from the component tokens of tokens.css so dark mode never recolors the components. layout: component rail on the left, one column of blocks on the right; spec canvases are the only tinted areas */
+  --doc-surface-default:#FFFFFF; --doc-surface-primary:#10559A; --doc-surface-disabled:#CCCCCC; --doc-surface-warning:#FBB034;
+  --doc-content-default:#000000; --doc-content-alternate:#595959; --doc-content-primary:#10559A; --doc-content-inverse:#FFFFFF;
+  --doc-border-default:#E6E6E6; --doc-subtle:#F5F5F5; --doc-primary-tint:#10559A1F; --specs-bg:#F5F5F5; --st-incode:#127A3E; --st-incode-bg:#127A3E1F; --st-soon:#890B0B; --st-soon-bg:#E0000029; --st-soon-line:rgba(137,11,11,.45); --ops-red:#FF1A1A; --ops-shape:#FFC9C9; --ops-component:#9747FF; --critical:#E60000; --incode:#127A3E;
+  --font-heading:"Fun Ship","Inter 18pt",system-ui,sans-serif; --font-content:"Inter 18pt",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--doc-surface-default);color:var(--doc-content-default);font:400 14px/1.5 var(--font-content)}
+h1,h2,h3{font-family:var(--font-heading);font-weight:700;text-wrap:balance;margin:0;line-height:1.25}
+a{color:var(--doc-content-primary);font-weight:700}
+:focus-visible{outline:2px solid var(--doc-content-primary);outline-offset:2px}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+/* dark mode of the doc: only the chrome changes. Spec canvases keep the surface of the app theme they show */
+html[data-mode="dark"]{--doc-surface-default:#222222; --doc-content-default:#FFFFFF; --doc-content-alternate:#B7B7B7; --doc-content-primary:#8CC8FF; --doc-surface-primary:#0066FF; --doc-content-inverse:#FFFFFF; --doc-border-default:#444444; --doc-subtle:#2E2E2E; --doc-primary-tint:#8CC8FF29;
+  --st-incode:#7BDCA3; --st-incode-bg:#127A3E59; --incode:#7BDCA3; --st-soon:#FFA3A3; --st-soon-bg:#E0000047; --st-soon-line:rgba(255,163,163,.55); color-scheme:dark}
+html[data-mode="dark"] .pbisel select,html[data-mode="dark"] .insp select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{border-right:1px solid var(--doc-border-default);padding:24px 16px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto}
+.railfoot{margin-top:auto;display:flex;flex-direction:column;gap:16px}
+.modeset{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
+.modeset .seg.sm{align-self:flex-start}
+.modeset .seg.sm button{padding-left:11px;padding-right:11px}
+.rail .brand{font:700 16px/1.25 var(--font-heading)}
+.rail .brand span{display:block;font:400 12px/1.5 var(--font-content);color:var(--doc-content-alternate)}
+.rail h2{font:700 12px/1.5 var(--font-content);color:var(--doc-content-alternate);margin-bottom:4px}
+.rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rail li{padding:8px 12px;border-radius:9999px;color:var(--doc-content-alternate)}
+.rail li.on{background:var(--doc-surface-primary);color:var(--doc-content-inverse);font-weight:700}
+.rail .note{font-size:12px;color:var(--doc-content-alternate);margin:0;padding:0}
+main{padding:32px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;gap:24px;min-width:0}
+.shell.norail{grid-template-columns:minmax(0,1fr)}
+.shell.norail .rail{display:none}
+.railtog{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:700 12px/1.5 var(--font-content);padding:6px 12px;border:1px solid var(--doc-border-default);border-radius:9999px;background:var(--doc-surface-default);color:var(--doc-content-alternate);cursor:pointer}
+.railtog svg{width:14px;height:14px;display:block}
+.pbsum{margin:0;max-width:75ch;color:var(--doc-content-alternate);font-size:16px}
+a.devops,.relbtns a{text-decoration:none}
+.relbtns{display:flex;flex-wrap:wrap;gap:8px}
+#pbiView td.kind{width:170px;font-weight:700}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.rail{display:none}.railtog{display:none}}
+</style>
+<div class="shell">
+<nav class="rail" aria-label="Components">
+  <div class="brand">HUB App Design System<span>Portal example</span></div>
+  <div><h2>Buttons</h2><ul><li class="on">Regular Button</li><li>Button Group</li><li>Fixed Buttons</li><li>Icon Close Button</li></ul></div>
+  <div><h2>Cards</h2><ul><li>Item Card</li><li>Widget Card</li><li>Link Tile</li></ul></div>
+  <div class="railfoot"><p class="note">Only Regular Button is built in this example.</p>
+  <div class="modeset"><span>Appearance</span><div class="seg sm modeseg" role="group" aria-label="Appearance"><button type="button" data-mode-set="auto" aria-pressed="true">Device</button><button type="button" data-mode-set="light" aria-pressed="false">Light</button><button type="button" data-mode-set="dark" aria-pressed="false">Dark</button></div></div></div>
+</nav>
+
+<main>
+<button type="button" class="railtog" id="railTog" aria-expanded="true"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.2" y="2" width="11.6" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 2v10" stroke="currentColor" stroke-width="1.4"/></svg><span>Hide menu</span></button>
+<style>
+.head{display:flex;flex-direction:column;gap:12px}
+.head h1{font-size:40px}
+.head p{margin:0;max-width:75ch;color:var(--doc-content-alternate);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;border:1px solid var(--doc-border-default)}
+.chip.code{font-weight:400}
+.chip.plat{display:inline-flex;align-items:center;gap:4px}
+.chip.incode{background:var(--st-incode-bg);color:var(--st-incode);border-color:transparent}
+.chip.upcoming{background:var(--st-soon-bg);color:var(--st-soon);border-color:transparent}
+.hero{display:flex;flex-direction:column;gap:20px}
+.herotx{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.htop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 24px}
+.lastup{font-size:12px;color:var(--doc-content-alternate);padding-top:6px;white-space:nowrap}
+.htitle{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.htitle .chip{font-size:14px;padding:4px 14px}
+.herotx h1{font-size:clamp(36px,5vw,56px);line-height:1.1}
+.herotx p{margin:0;max-width:60ch;font-size:18px;line-height:1.4;color:var(--doc-content-alternate)}
+.respill{display:inline-flex;align-items:center;gap:8px;font:700 14px/1.5 var(--font-content);padding:8px 16px;border:0;border-radius:9999px;background:var(--doc-primary-tint);color:var(--doc-content-primary);cursor:pointer}
+.respill span{font-weight:400;font-size:12px;padding:1px 8px;border-radius:9999px;background:var(--doc-surface-default)}
+.heromedia.ucst{min-height:220px;border-radius:24px;gap:24px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:9999px;background:var(--doc-subtle);overflow-x:auto}
+.tabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 16px/1.5 var(--font-content);padding:14px 24px;border:0;border-radius:9999px;background:none;color:var(--doc-content-default);cursor:pointer}
+.tabs button svg{width:18px;height:18px;flex:none;display:block}
+.tabs button[aria-selected="true"]{background:var(--doc-primary-tint);color:var(--doc-content-primary);font-weight:700}
+.tp{display:flex;flex-direction:column;gap:24px}
+.tp[hidden]{display:none}
+.otp{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:8px clamp(0px,4vw,56px) 0}
+.otp span{font-size:12px;color:var(--doc-content-alternate)}
+.otp button{font:700 16px/1.5 var(--font-content);padding:0;border:0;background:none;color:var(--doc-content-primary);cursor:pointer;text-align:left}
+.otp button:hover{text-decoration:underline}
+.sum{margin:0;padding:8px clamp(0px,4vw,56px) 8px calc(clamp(0px,4vw,56px) + 18px);max-width:80ch;display:flex;flex-direction:column;gap:8px;font-size:16px}
+.card[id]{scroll-margin-top:16px}
+.switch{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+/* view switch: the two status tags of the doc version card (DS Ops/Status tokens), grouped as one control */
+.vswitch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--doc-border-default);border-radius:9999px;background:var(--doc-surface-default)}
+.st{display:inline-flex;align-items:center;gap:6px;font:700 12px/16px var(--font-content);padding:4px 12px;border-radius:9999px;border:1px solid transparent;background:none;color:var(--doc-content-alternate);cursor:pointer}
+.st svg{width:12px;height:12px;flex:none;display:block}
+.st.av[aria-pressed="true"]{background:var(--st-incode-bg);color:var(--st-incode)}
+.st.up[aria-pressed="true"]{background:var(--st-soon-bg);color:var(--st-soon);border:1px dashed var(--st-soon-line)}
+.seg{display:inline-flex;gap:8px}
+.seg button{font:700 14px/1.5 var(--font-content);min-height:44px;padding:12px 16px;border:1px solid transparent;border-radius:9999px;background:none;color:var(--doc-content-default);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--doc-surface-primary);color:var(--doc-content-inverse)}
+.pbisel{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
+.pbisel select{font:400 14px/1.5 var(--font-content);padding:10px 12px;border:1px solid var(--doc-border-default);border-radius:9999px;background:var(--doc-surface-default);color:var(--doc-content-default)}
+.pbisel[hidden],.link[hidden],.tog[hidden]{display:none}
+.togs{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px 16px}
+.togs[hidden]{display:none}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
+.seg.sm{border:1px solid var(--doc-border-default);border-radius:9999px;padding:3px;gap:2px}
+.seg.sm button{min-height:0;padding:6px 14px;font-size:12px}
+.stage[data-theme="casino"]{background-color:var(--background-default);background-image:radial-gradient(#3A3A3A .6px,transparent .8px)}
+.pbisel select,.insp select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.link{font-size:12px;color:var(--doc-content-alternate)}
+/* top controls: view switch, PBI select, theme and size share one height */
+.vswitch,.seg.sm{height:40px;align-items:center}
+.vswitch .st,.seg.sm button{height:32px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+.pbisel select{height:40px;padding-top:0;padding-bottom:0}
+</style>
+<header class="hero">
+  <div class="herotx">
+    <div class="htop"><div class="htitle"><h1>Regular Button</h1><span class="chip incode">In Code</span></div><span class="lastup">Last update: Dec 2026</span></div>
+    <p>Regular Buttons trigger a single action, such as confirming, continuing or opening a flow</p>
+  </div>
+  <div class="switch">
+    <div class="vswitch" role="group" aria-label="View">
+      <button type="button" id="viewAll" class="st av" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6l2.5 2.5 5.1-5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AVAILABLE</button>
+      <button type="button" id="viewPbi" class="st up" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>UPCOMING</button>
+    </div>
+    <label class="pbisel" for="pbiSel">PBI<select id="pbiSel"><option value="2491574">2491574</option><option value="2491615">2491615</option></select></label>
+    <div class="togs" id="togs"><div class="tog"><span>Theme</span><div class="seg sm" role="group" aria-label="Theme"><button type="button" data-theme-set="hub" aria-pressed="true">HUB App</button><button type="button" data-theme-set="casino" aria-pressed="false">Casino</button></div></div>
+    <div class="tog" id="sizeTog"><span>Size</span><div class="seg sm" role="group" aria-label="Size"><button type="button" data-size-set="mobile" aria-pressed="true">Mobile</button><button type="button" data-size-set="kiosk" aria-pressed="false">Kiosk</button></div></div></div>
+  </div>
+</header>
+
+<style>
+.card{border:1px solid var(--doc-border-default);border-radius:24px;overflow:hidden}
+.card>h2{font-size:18px;padding:20px 20px 16px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 288px;border-top:1px solid var(--doc-border-default)}
+#inspA .play,#inspB .play{min-height:500px;grid-template-columns:minmax(0,1fr) 336px}
+/* wider panel and narrower label column, so long token names such as SurfaceDefaultTransparent stay on one line */
+#inspA .prow,#inspB .prow{grid-template-columns:84px minmax(0,1fr)}
+.stage{position:relative;background:var(--specs-bg) radial-gradient(#DCDCDC .6px,transparent .8px) 0 0/4px 4px;display:flex;align-items:center;justify-content:center;min-height:260px;padding:48px 56px;overflow:hidden;cursor:default}
+#playStage{min-height:160px}
+.stage.ins{display:block;padding:0;overflow-x:auto;min-height:0;min-width:0}
+.cv{position:relative;box-sizing:border-box;width:max-content;min-width:100%;min-height:500px;padding:40px 36px;display:flex;align-items:center;justify-content:center}
+.set{display:grid;grid-template-columns:max-content repeat(5,max-content);gap:22px 4px;align-items:center;justify-items:start}
+.set .ch,.set .rh{font-size:12px;line-height:1;color:var(--content-alternate)}
+.set .ch{padding:0 8px 8px}
+.set .rh{padding-right:12px}
+.cell .mnt{padding:8px;border-radius:8px;display:flex;width:max-content}
+/* Optional White has no fill: the canvas itself gets darker so white text keeps contrast (5:1), with the same dotted pattern */
+.stage.ow:not([data-theme="casino"]),.ucst.dk:not([data-theme="casino"]){background-color:#6E6E6E;background-image:radial-gradient(#868686 .6px,transparent .8px)}
+.set{position:relative;isolation:isolate}
+.set .rh.dkrow{position:relative}
+.set .rh.dkrow::before{content:"";position:absolute;z-index:-1;left:-16px;top:50%;width:calc(var(--setw,100%) + 32px);height:68px;transform:translateY(-50%);border-radius:12px;background:#6E6E6E radial-gradient(#868686 .6px,transparent .8px) 0 0/4px 4px}
+.set .rh.dkrow{color:#FFFFFF}
+.stage[data-theme="casino"] .set .rh.dkrow::before{display:none}
+.stage[data-theme="casino"] .set .rh.dkrow{color:var(--content-alternate)}
+.uchead{display:flex;align-items:center;gap:12px;padding:0 20px 16px;font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
+.uchead .seg button{min-height:0;padding:4px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.ucgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:0 20px 20px}
+.uc{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--doc-border-default);border-radius:16px;min-width:0}
+.uc.upc{border:1px dashed var(--st-soon-line)}
+.uc .ucs{margin-top:-8px}
+.uc header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ucp{display:flex;gap:6px}
+.pf{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 10px 2px 6px;border:1px solid var(--doc-border-default);border-radius:9999px;color:var(--doc-content-alternate)}
+.pf .dv{width:14px;height:14px;display:block}
+.uc .ucst{min-height:112px}
+.uc pre{margin:0;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:124px}
+.uc .cb{flex:1;display:flex}.uc .cb pre{flex:1}
+.uc .acts{display:flex}
+.uc .acts .copy{text-decoration:none}
+.ucst{min-height:76px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:12px;background:var(--specs-bg) radial-gradient(#DCDCDC .6px,transparent .8px) 0 0/4px 4px}
+.ucst[data-theme="casino"]{background-color:var(--background-default);background-image:radial-gradient(#3A3A3A .6px,transparent .8px)}
+.uc .uct{font-weight:700}
+.uc .ucs{font-size:12px;color:var(--doc-content-alternate)}
+.note{margin:0;padding:0 20px 16px;max-width:75ch}
+.note.sub{margin-top:-8px;color:var(--doc-content-alternate)}
+#allView td.kind{width:170px}
+
+.ov{position:absolute;inset:0;cursor:pointer}
+.ov>*{position:absolute;pointer-events:none}
+.ov .sel{border:1px solid #0D99FF}
+.ov .hl{background:rgba(255,26,26,.34);box-shadow:inset 0 0 0 1px var(--ops-red)}
+.ov .hl.rc{background:none;box-shadow:none;border:2px solid var(--ops-red)}
+.ov .hl.ol{background:none;box-shadow:none;border:2px solid var(--ops-red);border-radius:8px}
+.ov .hl.tl{border-right:0;border-bottom:0;border-top-left-radius:inherit}
+.ov .hl.tr{border-left:0;border-bottom:0}
+.ov .hl.bl{border-right:0;border-top:0}
+.ov .hl.br{border-left:0;border-top:0}
+#sec-changelog table{min-width:720px}
+.ov .hov{border:1px solid #0D99FF;opacity:.7}
+.ov .pad{background:repeating-linear-gradient(135deg,rgba(13,153,255,.55) 0 1px,rgba(13,153,255,.08) 1px 5px)}
+.ov .bdg{transform:translate(-50%,-50%);background:#0D99FF;color:#FFFFFF;font:500 10px/1 var(--font-content);padding:2px 4px;border-radius:3px;white-space:nowrap}
+.ov .bdg.bl{transform:translate(-100%,-50%)}
+.ov .bdg.br{transform:translate(0,-50%)}
+.ov .rb{transform:translate(-50%,-50%);background:#F24822;color:#FFFFFF;font:700 10px/1 var(--font-content);padding:2px 4px;border-radius:3px}
+.insp{border-left:1px solid var(--doc-border-default);display:flex;flex-direction:column;min-width:0}
+.insp section{padding:16px 20px;border-bottom:1px solid var(--doc-border-default);display:flex;flex-direction:column;gap:8px}
+.insp section:last-child{border-bottom:0}
+.insp h3{font:700 12px/1.5 var(--font-content);color:var(--doc-content-alternate)}
+.insp .lname{font:700 16px/1.25 var(--font-heading)}
+.insp .ltype{font-size:12px;color:var(--doc-content-alternate)}
+.insp label.chk{display:flex}
+.insp label.chk input{width:auto}
+.insp label{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:var(--doc-content-alternate)}
+.insp select,.insp input{font:400 14px/1.5 var(--font-content);padding:6px 10px;border:1px solid var(--doc-border-default);border-radius:8px;background-color:var(--doc-surface-default);color:var(--doc-content-default);min-width:0;width:100%}
+.layers{display:flex;flex-wrap:wrap;gap:4px}
+.layers button{font:400 12px/1.5 var(--font-content);padding:4px 12px;border-radius:9999px;border:1px solid var(--doc-border-default);background:none;color:var(--doc-content-default);cursor:pointer}
+.layers button[aria-pressed="true"]{background:#0D99FF;border-color:#0D99FF;color:#FFFFFF;font-weight:700}
+.prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;font:400 12px/1.5 var(--font-content);padding:4px 8px;margin:0 -8px;border:0;border-radius:6px;background:none;color:var(--doc-content-default);cursor:pointer}
+.prow:hover{background:var(--doc-subtle)}
+.vbox{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--doc-border-default);border-radius:12px}
+.vbox .vt{font:700 14px/1.25 var(--font-content);color:var(--doc-content-default)}
+.prow .k{color:var(--doc-content-alternate)}
+.prow .v{font-weight:400;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prow .v i{font-style:normal;font-weight:400;color:var(--doc-content-alternate)}
+.prow .sw{width:12px;height:12px;border-radius:3px;border:1px solid #B3B3B3;flex:none}
+.prow.chg{box-shadow:inset 3px 0 0 var(--doc-surface-warning);padding-left:11px;border-radius:0 6px 6px 0}
+/* only the new value of a change is bold */
+.prow.chg .v{font-weight:700}
+.prow .was{font-weight:400;color:var(--doc-content-alternate);text-decoration:line-through}
+.prow .arr{font-weight:400;color:var(--doc-content-alternate)}
+.nchg{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;background:var(--doc-surface-warning);color:#000000}
+.nchg.none{background:none;border:1px solid var(--doc-border-default);font-weight:400;color:var(--doc-content-alternate)}
+.nchg[hidden]{display:none}
+.codebar{border-top:1px solid var(--doc-border-default);padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.codebar h3{font:700 12px/1.5 var(--font-content);color:var(--doc-content-alternate)}
+.chead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.codebar .seg button{min-height:0;padding:4px 12px;font-size:12px}
+.codebar .copy{align-self:center}
+.codebar .said{min-height:0}
+.codebar pre{min-height:156px;margin:0;border-top:0;border:1px solid var(--doc-border-default);border-radius:8px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.copy{align-self:flex-start;font:700 12px/1.5 var(--font-content);padding:4px 12px;border-radius:9999px;border:1px solid var(--doc-content-primary);background:none;color:var(--doc-content-primary);cursor:pointer}
+.said{font-size:12px;color:var(--incode);min-height:18px}
+@media (max-width:860px){#inspA .play,#inspB .play{min-height:0;grid-template-columns:1fr}.play{grid-template-columns:1fr}.insp{border-left:0;border-top:1px solid var(--doc-border-default)}}
+/* code blocks: dark code theme, mono type */
+pre.code,.codebar pre,.uc pre{background:#0D1B2A;color:#E6EDF3;border:0;border-radius:12px;padding:14px 16px;font:400 13px/1.6 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;tab-size:2}
+pre .cm{color:#8B9BB0}pre .ky{color:#8CC8FF}pre .st{color:#F6C177;display:inline;padding:0;border:0;font:inherit;background:none;cursor:auto}
+.seg button .dv{width:16px;height:16px;flex:none;display:block}
+/* platform icons: Material Icons font, apple for iOS and android for Android */
+.mi{font-family:"Material Icons";font-weight:400;font-style:normal;font-size:16px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;overflow:hidden}
+.dv.mi,.seg button .dv.mi{width:16px;height:16px;display:block}
+.pf .dv.mi{width:14px;height:14px;font-size:14px}
+.codebar .seg button{display:inline-flex;align-items:center;gap:6px}
+.pbihead{border:1px dashed var(--st-soon-line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.pbt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.pbn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.pbn h2{font-size:28px}
+.pbihead .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.devops{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-size:14px;background:var(--doc-surface-primary);color:var(--doc-content-inverse)}
+.ci{width:16px;height:16px;flex:none;display:block}
+.cb{position:relative}
+.card>pre.code{margin:0 20px 16px}
+.cbt{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:8px}
+.cbt .said{min-height:0;color:#9BE3B4;font-size:12px}
+.cpi{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.08);color:#E6EDF3;cursor:pointer}
+.cpi:hover{background:rgba(255,255,255,.18)}
+.cb pre{padding-right:56px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 20px;border-top:1px solid var(--doc-border-default);vertical-align:top}
+th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
+.scroll{overflow-x:auto}
+.foot{font-size:12px;color:var(--doc-content-alternate);padding:12px 20px 16px;border-top:1px solid var(--doc-border-default);margin:0}
+</style>
+<div id="allView" style="display:flex;flex-direction:column;gap:24px">
+  <div class="tabs" role="tablist" aria-label="Regular Button documentation"><button type="button" role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8.2v4.3M9 5.4v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Overview</button><button type="button" role="tab" data-tab="specs" aria-selected="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 5 2.5 9l4 4M11.5 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Specs</button><button type="button" role="tab" data-tab="usecases" aria-selected="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h7.5L14 5.5V15H4zM6.5 8h5M6.5 11h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Use Cases</button></div>
+  <div class="tp" data-panel="overview">
+    <ul class="sum">
+      <li>Triggers a single action, such as confirming, continuing or opening a flow</li>
+      <li>Grows with its label and can fill the width of its container. The label never truncates</li>
+      <li>Can be disabled when the action is not available, and can show a loading spinner while the action runs</li>
+    </ul>
+  <section class="card" id="sec-interact">
+    <h2>Interact</h2>
+    <div class="play">
+      <div class="stage" id="playStage"><div id="playMnt" style="--corner-radius-full:4px;--btn-pv:var(--space-s)"></div></div>
+      <aside class="insp"><section><h3>Component properties</h3>
+        <label for="p-variation">variation<select id="p-variation"><option>primary</option><option>secondary</option><option>tertiary</option><option>optionalWhite</option><option>optionalGray</option></select></label>
+        <label for="p-type">type<select id="p-type"><option>regular</option><option>small</option></select></label>
+        <label for="p-state">state<select id="p-state"><option>normal</option><option>loading</option><option>success</option></select></label>
+        <label for="p-label">label<input id="p-label" maxlength="24"></label>
+        <label class="chk" for="p-isDisable"><input type="checkbox" id="p-isDisable">isDisable</label>
+      </section></aside>
+    </div>
+    <div class="codebar"><div class="chead"><h3>Code</h3><div class="seg sm" role="group" aria-label="Platform"><button type="button" data-pplat="iOS"><span class="dv mi" aria-hidden="true">apple</span>iOS</button><button type="button" data-pplat="Android"><span class="dv mi" aria-hidden="true">android</span>Android</button></div></div><div class="cb"><pre class="code" id="playPre"></pre><div class="cbt"><span class="said" id="playSaid" role="status"></span><button type="button" class="cpi" id="playCopy" aria-label="Copy code" title="Copy code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div></div>
+  </section>
+  <section class="card" id="sec-behavior">
+    <h2>Behavior</h2>
+    <div class="scroll"><table>
+      <tbody>
+        <tr><td class="kind">Tap</td><td>Pressed shows while the finger is down. Releasing runs the action once.</td></tr>
+        <tr><td class="kind">Tap with loading</td><td>A spinner appears before the label while the action runs. When it ends, the screen moves on or the button returns to Enabled.</td></tr>
+        <tr><td class="kind">Disabled</td><td>Taps are ignored: no pressed state and no action.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="card" id="sec-changelog">
+    <h2>Changelog</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>When</th><th>Type</th><th>Change</th><th>Team</th><th>Reference</th></tr></thead>
+      <tbody>
+        <tr class="chg"><td><span class="chip upcoming">Upcoming</span></td><td>Enhancement</td><td>New UI on Android: corner radius and spacing move to variables.</td><td>Carnival Gurus</td><td><a href="#pbi-2491615">View changes</a></td></tr>
+        <tr class="chg"><td><span class="chip upcoming">Upcoming</span></td><td>Enhancement</td><td>New UI on iOS: corner radius and spacing move to variables and the button becomes a capsule.</td><td>Carnival Gurus</td><td><a href="#pbi-2491574">View changes</a></td></tr>
+        <tr><td>Dec 2025</td><td>Enhancement</td><td>iPad variation: spacing, padding and font sizes adjusted for iPad, and the pressed state added to every variation.</td><td>Team 5 - Modernizers</td><td>ADO 2204413</td></tr>
+        <tr><td>Aug 2023</td><td>Enhancement</td><td>Loading state: spinner animation inside the button and haptic feedback when the action completes.</td><td>Team 10 - Chilaquiles Drinks</td><td>ADO 1661328, ADO 1661345</td></tr>
+        <tr><td>Jun 2023</td><td>New</td><td>Small size added to the Regular Button (36 min height).</td><td>Team 10 - Chilaquiles Drinks</td><td>ADO 1740018, ADO 1681591</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  </div>
+  <div class="tp" data-panel="specs" hidden>
+  <section class="card" id="sec-specs">
+    <h2>Specs</h2>
+    <div id="inspA"></div>
+    <p class="foot">With nothing selected, the panel shows what every variation shares. Click a variation to see its spacing and colors, or its text to see the text style. Click a value to copy it.</p>
+  </section>
+  <section class="card" id="sec-props">
+    <h2>Properties</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>iOS: SUIButtonV2</th><th>Android: CclRegularButton</th></tr></thead>
+      <tbody>
+        <tr><td><code>label</code>: String</td><td><code>label</code>: String</td></tr>
+        <tr><td><code>variation</code>: primary, secondary, tertiary, optional(white), optional(gray)</td><td><code>variant</code>: PRIMARY, SECONDARY, TERTIARY, OPTIONAL_1 (gray), OPTIONAL_2 (white)</td></tr>
+        <tr><td><code>type</code>: regular, small</td><td><code>type</code>: REGULAR, SMALL</td></tr>
+        <tr><td><code>state</code>: loading</td><td><code>type</code>: SPINNER</td></tr>
+        <tr><td><code>isDisable</code>: true</td><td><code>isEnabled</code>: false</td></tr>
+        <tr><td><code>state</code>: success</td><td>-</td></tr>
+        <tr><td>-</td><td><code>contentDescription</code>: String</td></tr>
+      </tbody>
+    </table></div>
+    <p class="foot">Regular is 44 high. Small is 36 high with a 44 tap area. Loading shows a 24 spinner and a gap before the label.</p>
+  </section>
+  </div>
+  <div class="tp" data-panel="usecases" hidden>
+  <section class="card" id="sec-usecases">
+    <h2>Use Cases</h2>
+    <div class="uchead"><span>Code for</span><div class="seg sm" role="group" aria-label="Platform"><button type="button" data-pplat="iOS"><span class="dv mi" aria-hidden="true">apple</span>iOS</button><button type="button" data-pplat="Android"><span class="dv mi" aria-hidden="true">android</span>Android</button></div></div>
+    <div id="useCases" class="ucgrid"></div>
+    <p class="foot">The use cases of the Figma doc, ready to copy, plus what is upcoming for the component. An Upcoming card shows the button as it will be after its PBI and always shows the code of the platform of that PBI.</p>
+  </section>
+  </div>
+</div>
+
+<div id="pbiView" hidden style="flex-direction:column;gap:24px">
+  <section class="pbihead">
+    <div class="pbt">
+      <div class="pbn"><h2 id="pbiTitle"></h2><span class="chip" id="pbiNum"></span></div>
+      <a class="copy devops" id="goAdo" target="_blank" rel="noopener">Go to DevOps<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>
+    </div>
+    <p class="pbsum">Corner radius and spacing move to variables: the button becomes a capsule, and its horizontal padding and gap read the spacing scale. The vertical padding is removed, so the height comes only from the size.</p>
+    <div class="meta" id="pbiMeta"></div>
+  </section>
+
+  <section class="card">
+    <h2>Inspect for This PBI</h2>
+    <p class="note sub">Changed properties are highlighted: old value crossed out, new value in bold. Click a variation to see its changes.</p>
+    <div id="inspB"></div>
+  </section>
+
+  <section class="card">
+    <h2>Use Cases With This Change</h2>
+    <p class="note sub">These are the property combinations available after this change.</p>
+    <div id="pbiUc" class="ucgrid"></div>
+  </section>
+</div>
+
+</main>
+</div>
+
+<script src="kit.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const VARIATIONS=["primary","secondary","tertiary","optionalWhite","optionalGray"];
+/* The PBI record. The page, the inspector marks and the table are built from it. */
+const CH={cornerRadius:{before:"4",after:"RadiusFull"},paddingVertical:{before:"12",after:"0"},paddingHorizontal:{before:"16",after:"SpacingSM"},spinnerGap:{before:"8",after:"Spacing2XS"}};
+const PBIS={
+ 2491574:{pbi:2491574,title:"Buttons Update",platform:"iOS",team:"Carnival Gurus",state:"Done",sprint:"CG Sprint 25",effort:3,theme:"hub",size:"mobile",changes:CH,
+  valid:"Builds RBTN2-2.0.0 and RBTN2-2.0.1. QA validated and Design approved on Dec 10. Accessibility tested with VoiceOver on Dec 11, with no High or Critical issues.",
+  related:[[2490892,"Parent feature 2490892"],[2491615,"PBI 2491615, Android"],[2491573,"PBI 2491573"],[2491629,"PBI 2491629"],[2498912,"PBI 2498912"]]},
+ 2491615:{pbi:2491615,title:"Buttons Update",platform:"Android",team:"Carnival Gurus",state:"Active",sprint:"CG Sprint 26",effort:2,theme:"hub",size:"mobile",changes:CH,
+  valid:"In development, with two pull requests linked. No build shared in the PBI yet.",
+  related:[[2490892,"Parent feature 2490892"],[2491574,"PBI 2491574, iOS"]]}};
+const DEF=PBIS[2491574];let PBI=DEF;
+/* tokens.css names to design system names. Colors convert by name; spacing converts by value (Modern scale). */
+const SPACE={"--btn-pv":"SpacingXS","--space-2xs":"Spacing3XS","--space-xs":"Spacing2XS","--space-s":"SpacingXS","--space-md":"SpacingSM","--space-l":"SpacingMD","--space-xl":"SpacingLG","--space-3xl":"SpacingXL"};
+const cssVar=str=>((str||"").match(/var\((--[a-z0-9-]+)\)/)||[])[1];
+const pascal=v=>v.replace(/^--/,"").split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join("");
+
+/* Variations shown on the Specs canvas: every one the change touches, plus loading for the gap. */
+const ROWS=[["Primary","primary"],["Secondary","secondary"],["Tertiary","tertiary"],["Optional Gray","optionalGray"],["Optional White","optionalWhite"]];
+const COLS=[["Regular \u00b7 Enabled","Regular \u00b7 Enabled",{}],["Regular \u00b7 Disabled","Regular \u00b7 Disabled",{isDisable:true}],["Regular \u00b7 Loading","Regular \u00b7 Loading",{state:"loading"}],["Small \u00b7 Enabled","Small \u00b7 Enabled",{type:"small"}],["Small \u00b7 Disabled","Small \u00b7 Disabled",{type:"small",isDisable:true}]];
+const ITEMS=[];ROWS.forEach(r=>COLS.forEach(c=>ITEMS.push({name:r[0]+" \u00b7 "+c[0],row:r[0],props:Object.assign({variation:r[1]},c[2]),dark:r[1]==="optionalWhite"})));
+const LOADING=ITEMS.findIndex(x=>x.props.state==="loading");
+/* Use cases of the Figma doc (label and properties of each example) */
+/* use cases always show the generic label, never a ready-made text */
+const USECASES=[{variation:"primary"},{variation:"tertiary"},{variation:"optionalWhite"},{variation:"primary",type:"small"},{variation:"primary",state:"loading"},{variation:"primary",up:true}];
+const full=o=>Object.assign({label:"Button label",variation:"primary",type:"regular",state:"normal",isDisable:false},o);
+
+/* Inspector, modelled on Figma Dev Mode. It mounts the real RegularButton.tsx once per variation and reads the rendered elements:
+   sizes from the layout, token names from the var() references the component wrote in its styles.
+   Click selects a button or its text and shows the box model; hovering another part draws the red distances; values copy on click. */
+/* light syntax color for the code blocks; textContent stays the plain code, so copy is unchanged */
+function codeHtml(t){const e=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  return t.split("\n").map(l=>/^\s*\/\//.test(l)?`<span class="cm">${e(l)}</span>`:e(l).replace(/^(\s*)("?[\w.]+"?)(\s*:)/,'$1<span class="ky">$2</span>$3').replace(/(:\s*)("[^"]*")/g,'$1<span class="st">$2</span>')).join("\n")}
+function setCode(el,t){if("innerHTML" in el)el.innerHTML=codeHtml(t);else el.textContent=t}
+function mountInspector(host,modern,withCode){
+  const st={sel:null,plat:modern?PBI.platform:"iOS"};
+  host.innerHTML=`<div class="play"><div class="stage ins"><div class="cv"><div class="set"${modern?"":' style="--corner-radius-full:4px;--btn-pv:var(--space-s)"'}><span></span>${COLS.map(c=>`<span class="ch">${c[1]}</span>`).join("")}${ITEMS.map((it,i)=>`${i%COLS.length?"":`<span class="rh${it.dark?" dkrow":""}">${it.row}</span>`}<div class="cell${it.dark?" dk":""}"><div class="mnt"></div></div>`).join("")}</div><div class="ov"></div></div></div>
+<aside class="insp">
+ <section><div><div class="lname"></div><div class="ltype"></div></div><div class="nchg" hidden></div></section>
+ <section class="props"></section>
+</aside></div>
+${withCode?`<div class="codebar"><div class="chead"><h3>Code</h3><div class="seg sm" role="group" aria-label="Platform"><button type="button" data-plat="iOS"><span class="dv mi" aria-hidden="true">apple</span>iOS</button><button type="button" data-plat="Android"><span class="dv mi" aria-hidden="true">android</span>Android</button></div></div><div class="cb"><pre class="code"></pre><div class="cbt"><span class="said" role="status"></span><button type="button" class="cpi" aria-label="Copy code" title="Copy code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div></div>`:`<div class="said" role="status" style="padding:0 20px"></div>`}`;
+  const q=x=>host.querySelector(x),stage=q(".stage"),cv=q(".cv"),ov=q(".ov"),pre=q("pre")||{textContent:""},said=q(".said"),mnts=[...host.querySelectorAll(".mnt")];
+  mnts.forEach((m,i)=>window.HubKit.mount(m).render(full(ITEMS[i].props)));
+  let hover=null,hk=null;
+  const setHk=k=>{if(k!==hk){hk=k;overlay()}};
+  const btn=i=>mnts[i].querySelector("button");
+  const el=t=>{if(!t)return null;if(t.n==="stage")return cv;const b=btn(t.i);return !b?null:t.n==="root"?b:t.n==="icon"?b.querySelector("svg"):b.querySelector("span")};
+  const same=(a,b)=>!!a&&!!b&&a.n===b.n&&(a.n==="stage"||a.i===b.i);
+  const item=()=>full(ITEMS[st.sel.i].props);
+  const lname=()=>st.sel.n==="root"?"RegularButton":st.sel.n==="label"?"Label":item().state==="success"?"Check":"Spinner";
+  const box=e=>{const r=e.getBoundingClientRect(),b=cv.getBoundingClientRect();return{x:r.left-b.left,y:r.top-b.top,w:r.width,h:r.height}};
+  const add=(c,x,y,w,h,txt)=>{const d=document.createElement("div");d.className=c;d.style.left=x+"px";d.style.top=y+"px";if(w!=null){d.style.width=w+"px";d.style.height=h+"px"}if(txt!=null)d.textContent=txt;ov.append(d)};
+  const dp=n=>Math.round(n);
+
+  /* what the component declares: paddings, gap and radius, each with the token it references when it has one */
+  function decl(b){
+    const cs=getComputedStyle(b),parts=(b.style.padding||"").trim().split(/\s+(?![^(]*\))/);
+    /* a change whose new value is 0 removes the measure: the Regular size loses its vertical padding and keeps its fixed height */
+    const sm=/-2xl/.test(b.style.height);
+    const one=(raw,px,target)=>{const ch=modern?PBI.changes[target]:null,rm=!!ch&&ch.after==="0"&&!sm&&px<.5,tok=!modern?null:px>.5?(SPACE[cssVar(raw)]||(ch&&ch.after)||null):(rm?"0":null); /* spacing variables arrive with the PBI: Available shows the numbers */
+      return{px,tok,t:target,chg:!!(ch&&tok),was:rm?ch.before:ch&&tok&&stage.dataset.size!=="kiosk"?String(dp(px)):null}};
+    const d={pv:one(parts[0],parseFloat(cs.paddingTop),"paddingVertical"),ph:one(parts[1]||parts[0],parseFloat(cs.paddingLeft),"paddingHorizontal"),gap:one(b.style.gap,parseFloat(cs.columnGap)||0,"spinnerGap")};
+    d.rad=modern?{tok:"RadiusFull",chg:true,was:PBI.changes.cornerRadius.before}:{px:parseFloat(cs.borderTopLeftRadius)};
+    return d;
+  }
+
+  function overlay(){
+    ov.textContent="";if(!cv.clientWidth)return;
+    const s=el(st.sel),h=el(hover);
+    if(h&&h!==s&&h!==cv){const r=box(h);add("hov",r.x,r.y,r.w,r.h)}
+    if(!s){hl();return}
+    const b=box(s),b0=btn(st.sel.i);let below=st.sel.n==="root"?26:12;
+    if(st.sel.n==="root"){
+      const d=decl(b0),cs=getComputedStyle(b0),pt=d.pv.px,pb=parseFloat(cs.paddingBottom),pl=d.ph.px,pr=parseFloat(cs.paddingRight);
+      const nm=(o,short)=>o.tok?(short?"\u2026"+o.tok.replace("Spacing",""):"Spacing/"+o.tok):String(dp(o.px));
+      if(pt>1){add("pad",b.x,b.y,b.w,pt);add("pad",b.x,b.y+b.h-pb,b.w,pb);add("bdg",b.x+b.w/2,b.y-9,null,null,nm(d.pv));add("bdg",b.x+b.w/2,b.y+b.h+9,null,null,nm(d.pv))}
+      if(pl>1){add("pad",b.x,b.y+pt,pl,b.h-pt-pb);add("pad",b.x+b.w-pr,b.y+pt,pr,b.h-pt-pb);add("bdg bl",b.x-3,b.y+b.h/2,null,null,nm(d.ph,true));add("bdg br",b.x+b.w+3,b.y+b.h/2,null,null,nm(d.ph,true))}
+      const ic=el({i:st.sel.i,n:"icon"}),lb=el({i:st.sel.i,n:"label"});
+      if(ic&&lb){const a=box(ic),c=box(lb),gx=a.x+a.w,gw=c.x-gx;if(gw>1){add("pad",gx,b.y+pt,gw,b.h-pt-pb);add("bdg",gx+gw/2,b.y+b.h+26,null,null,nm(d.gap));below=43}}
+    }
+    add("sel",b.x,b.y,b.w,b.h);
+    add("bdg",b.x+b.w/2,b.y+b.h+below,null,null,(st.sel.n==="icon"?dp(b.w):"Hug")+" \u00d7 "+(st.sel.n==="label"?"Hug":dp(b.h)));
+    hl();
+  }
+  /* hovering a row of the panel marks that measure on the canvas: on the selected button, or on every variation when nothing is selected */
+  function hl(){
+    if(!hk)return;
+    const [k,sz]=hk.split(":"),list=st.sel?[st.sel.i]:mnts.map((m,i)=>i).filter(i=>!sz||(ITEMS[i].props.type==="small")===(sz==="small"));
+    list.forEach(i=>{const b0=btn(i);if(!b0)return;const b=box(b0),cs=getComputedStyle(b0),pt=parseFloat(cs.paddingTop),pb=parseFloat(cs.paddingBottom),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);
+      if(k==="pv"&&pt>1){add("hl",b.x,b.y,b.w,pt);add("hl",b.x,b.y+b.h-pb,b.w,pb)}
+      else if(k==="ph"&&pl>1){add("hl",b.x,b.y,pl,b.h);add("hl",b.x+b.w-pr,b.y,pr,b.h)}
+      else if(k==="gap"){const ic=el({i,n:"icon"}),lb=el({i,n:"label"});if(ic&&lb){const a=box(ic),c=box(lb),gx=a.x+a.w,gw=c.x-gx;if(gw>1)add("hl",gx,b.y,gw,b.h)}}
+      else if(k==="rad"){const r=Math.max(6,Math.min(parseFloat(cs.borderTopLeftRadius)||0,b.h/2));
+        [[b.x,b.y,"tl"],[b.x+b.w-r,b.y,"tr"],[b.x,b.y+b.h-r,"bl"],[b.x+b.w-r,b.y+b.h-r,"br"]].forEach(c=>add("hl rc "+c[2],c[0],c[1],r,r))}
+      else if(k==="sz")add("hl ol",b.x-4,b.y-4,b.w+8,b.h+8);
+      else if(k==="h")add("hl",b.x-5,b.y,3,b.h);
+      else if(k==="w")add("hl",b.x,b.y+b.h+2,b.w,3)});
+  }
+
+  function panel(){
+    const s=el(st.sel);
+    host.querySelectorAll("[data-plat]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.plat===st.plat)));
+    const paint=rows=>{q(".props").innerHTML=rows.map(r=>r.box?`<div class="vbox" data-hl="sz:${r.box.toLowerCase()}"><div class="vt">${r.box}</div>`:r.end?"</div>":r.h?`<h3>${r.h}</h3>`:`<button type="button" class="prow${r.chg?" chg":""}" data-hl="${r.hl||""}" data-copy="${r.val}"><span class="k">${r.k}</span><span class="v">${r.sw?`<span class="sw" style="background:${r.sw}"></span>`:""}${r.was?`<span class="was">${r.was}</span><span class="arr" aria-label="becomes">\u2192</span>`:""}${r.val}${r.note?`<i>${r.note}</i>`:""}</span></button>`).join("");
+      const nc=new Set(rows.filter(r=>r.chg).map(r=>r.t||r.k)).size,ne=q(".nchg");ne.hidden=!modern;ne.textContent=nc?nc+(nc===1?" change":" changes")+" in this PBI":"No changes here in this PBI";ne.classList.toggle("none",!nc)};
+    if(!s){ /* nothing selected: the master, what every variation shares */
+      const SM=ITEMS.findIndex(x=>x.props.type==="small"),m=btn(0),ms=btn(SM),d=decl(m),ds=decl(ms),g=decl(btn(LOADING)).gap,rows=[{h:"Layout"}];
+      const put=(k,o,hl)=>{if(o.px!=null&&o.px<.5&&!o.chg)return;rows.push({k,val:o.tok||String(dp(o.px)),chg:o.chg,was:o.was,t:o.t,hl})};
+      rows.push({k:"Width",val:"Hug",hl:"w"});put("Gap",g,"gap");
+      rows.push(d.rad.tok?{k:"Corner radius",val:d.rad.tok,chg:true,was:d.rad.was,t:"cornerRadius",hl:"rad"}:{k:"Corner radius",val:String(dp(d.rad.px)),hl:"rad"});
+      /* what belongs to one variant sits in its own box: the box names the variant, the subtitles inside group its values */
+      rows.push({box:"Regular"},{k:"Height",val:String(m.offsetHeight),hl:"h:regular"},{h:"Padding"});put("Vertical",d.pv,"pv:regular");put("Horizontal",d.ph,"ph:regular");rows.push({end:1});
+      rows.push({box:"Small"},{k:"Height",val:String(ms.offsetHeight),hl:"h:small"},{h:"Padding"});put("Vertical",ds.pv,"pv:small");put("Horizontal",ds.ph,"ph:small");rows.push({end:1});
+      q(".lname").textContent="RegularButton";q(".ltype").textContent="Component, all variations";paint(rows);
+      setCode(pre,"// Click a variation on the canvas to see its properties in code");return}
+    const b0=btn(st.sel.i),it=item(),cs=getComputedStyle(b0),b=box(s),n=st.sel.n;
+    q(".lname").textContent=lname();q(".ltype").textContent=(n==="label"?"Text":n==="icon"?"Icon":"Component")+", "+ITEMS[st.sel.i].name;
+    const rows=[],R=(k,val,num,o)=>rows.push(Object.assign({k,val,num},o));
+    const sp=(k,o,hl)=>{if(o.px!=null&&o.px<.5&&!o.chg)return;R(k,o.tok||String(dp(o.px)),null,{chg:o.chg,was:o.was,t:o.t,hl})};
+    const col=(k,raw,resolved)=>{const v=cssVar(raw);if(!v)return;R(k,pascal(v),null,{sw:resolved})};
+    rows.push({h:"Layout"});R("Width",n==="icon"?String(dp(b.w)):"Hug",null,{hl:n==="root"?"w":""});R("Height",n==="label"?"Hug":String(dp(b.h)),null,{hl:n==="root"?"h":""});
+    if(n==="root"){const d=decl(b0);if(el({i:st.sel.i,n:"icon"}))sp("Gap",d.gap,"gap");
+      if(d.rad.tok)R("Corner radius",d.rad.tok,null,{chg:true,was:d.rad.was,t:"cornerRadius",hl:"rad"});else R("Corner radius",String(dp(d.rad.px)),null,{hl:"rad"});
+      if(d.pv.px>=.5||d.ph.px>=.5)rows.push({h:"Padding"});sp("Vertical",d.pv,"pv");sp("Horizontal",d.ph,"ph");
+      rows.push({h:"Colors"});col("Fill",b0.style.backgroundColor,cs.backgroundColor);
+      col("Border",b0.style.boxShadow,(cs.boxShadow.match(/rgba?\([^)]*\)/)||[""])[0])}
+    if(n==="label"){rows.push({h:"Typography"});R("Style",pascal(b0.className.split(" ")[0]).replace(/(Md|Sm|Lg|Xl|Xs)$/,m=>m.toUpperCase()));rows.push({h:"Colors"})}
+    if(n==="icon")rows.push({h:"Colors"});
+    col(n==="icon"?"Stroke":"Text",b0.style.color,cs.color);
+    paint(rows);
+    setCode(pre,codeFor(it,st.plat));
+  }
+  const copy=(text,msg)=>{const bad=()=>{said.textContent="Copy is blocked here. Select the text instead."};
+    try{navigator.clipboard.writeText(text).then(()=>{said.textContent=msg;setTimeout(()=>said.textContent="",1600)},bad)}catch(e){bad()}};
+  const pick=e=>{for(let i=0;i<mnts.length;i++)for(const n of["icon","label","root"]){const t=el({i,n});if(!t)continue;const r=t.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return{i,n}}return{n:"stage"}};
+  ov.addEventListener("mousemove",e=>{const t=pick(e);if(!same(t,hover)){hover=t;overlay()}});
+  ov.addEventListener("mouseleave",()=>{hover=null;overlay()});
+  ov.addEventListener("click",e=>{const t=pick(e);st.sel=t.n==="stage"?null:t;panel();overlay()});
+  host.addEventListener("click",e=>{const c=e.target.closest("[data-copy]"),pl=e.target.closest("[data-plat]");
+    if(pl){st.plat=pl.dataset.plat;panel()}
+    else if(c)copy(c.dataset.copy,"Copied "+c.dataset.copy);
+    else if(e.target.closest(".cpi"))copy(pre.textContent,"Copied")});
+  /* a row marks its measure; the rest of a variant box marks every component of that variant */
+  host.addEventListener("mouseover",e=>{const r=e.target.closest(".prow"),v=e.target.closest(".vbox");setHk(r&&r.dataset.hl?r.dataset.hl:v?v.dataset.hl:null)});
+  host.addEventListener("mouseleave",()=>setHk(null));
+  host.addEventListener("focusin",e=>{const r=e.target.closest(".prow");setHk(r&&r.dataset.hl?r.dataset.hl:null)});
+  const setw=()=>{const g=q(".set");if(g.offsetWidth)g.style.setProperty("--setw",g.offsetWidth+"px")};
+  const refresh=()=>{setw();if(st.sel&&!el(st.sel))st.sel={i:0,n:"root"};overlay();panel()};
+  return {st,draw:refresh,refresh};
+}
+/* property names and values as verified in the CCL Styles demo builds; a property list, not a constructor call */
+function codeFor(t,plat){
+  const opt=t.variation.startsWith("optional"),L=[];
+  if(plat==="iOS")L.push("// iOS: SUIButtonV2",`label: "${t.label}"`,"variation: "+(opt?(t.variation==="optionalWhite"?"optional(white)":"optional(gray)"):t.variation),"type: "+t.type,"state: "+t.state,"isDisable: "+t.isDisable);
+  else{L.push("// Android: CclRegularButton (RegularButtonData)",`label: "${t.label}"`,"variant: "+(opt?(t.variation==="optionalWhite"?"OPTIONAL_2":"OPTIONAL_1"):t.variation.toUpperCase()),"type: "+(t.state==="loading"?"SPINNER":t.type.toUpperCase()),"isEnabled: "+!t.isDisable);
+    if(t.state==="success")L.push("// success: no Android equivalent verified")}
+  return L.join("\n");
+}
+const insA=mountInspector($("inspA"),false,false),insB=mountInspector($("inspB"),true,false);
+
+/* Interact: the same component, live, with every property open */
+const ps=full({}),play=window.HubKit.mount($("playMnt"));
+function syncPlay(){play.render(Object.assign({},ps,{label:ps.label||"Button label"}));
+  $("playStage").classList.toggle("ow",ps.variation==="optionalWhite");
+  ["variation","type","state"].forEach(k=>$("p-"+k).value=ps[k]);$("p-isDisable").checked=ps.isDisable;if($("p-label").value!==ps.label)$("p-label").value=ps.label;renderCode()}
+let pplat="iOS";
+const figName=t=>(ROWS.find(r=>r[1]===t.variation)||[t.variation])[0]+" \u00b7 "+(t.type==="small"?"Small":"Regular")+" \u00b7 "+(t.isDisable?"Disabled":t.state==="loading"?"Loading":t.state==="success"?"Success":"Enabled");
+const say=(el,text,msg)=>{const bad=()=>{el.textContent="Copy is blocked here. Select the text instead."};
+  try{navigator.clipboard.writeText(text).then(()=>{el.textContent=msg;setTimeout(()=>el.textContent="",1600)},bad)}catch(e){bad()}};
+const PF={iOS:'<span class="pf"><span class="dv mi" aria-hidden="true">apple</span>iOS</span>',Android:'<span class="pf"><span class="dv mi" aria-hidden="true">android</span>Android</span>'};
+const ucHost=$("useCases");
+ucHost.innerHTML=USECASES.map((u,i)=>`<article class="uc${u.up?" upc":""}"><header><div class="uct">${figName(full(u))}${u.up?", New UI":""}</div><span class="chip ${u.up?"upcoming":"incode"}">${u.up?"Upcoming":"Available"}</span></header>
+<div class="ucp">${u.up?(DEF.platform==="iOS"?PF.iOS:PF.Android):PF.iOS+PF.Android}</div>
+<div class="ucst${u.variation==="optionalWhite"?" dk":""}"${u.up?"":' style="--corner-radius-full:4px;--btn-pv:var(--space-s)"'}></div>
+<div class="cb"><pre class="code"></pre><div class="cbt"><span class="said" role="status"></span><button type="button" class="cpi" data-uc-copy="${i}" aria-label="Copy code" title="Copy code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
+<div class="acts">${u.up?`<a class="copy" href="#pbi-${DEF.pbi}">See PBI ${DEF.pbi}</a>`:`<button type="button" class="copy" data-uc-open="${i}">Open in Interact</button>`}</div></article>`).join("");
+[...ucHost.querySelectorAll(".ucst")].forEach((m,i)=>window.HubKit.mount(m).render(full(USECASES[i])));
+function renderCode(){
+  setCode($("playPre"),codeFor(Object.assign({},ps,{label:ps.label||"Button label"}),pplat));
+  document.querySelectorAll("[data-pplat]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pplat===pplat)));
+  [...ucHost.querySelectorAll("pre")].forEach((p,i)=>setCode(p,codeFor(full(USECASES[i]),USECASES[i].up?DEF.platform:pplat)));
+}
+document.querySelectorAll("[data-pplat]").forEach(x=>x.addEventListener("click",()=>{pplat=x.dataset.pplat;renderCode()}));
+$("playCopy").addEventListener("click",()=>say($("playSaid"),$("playPre").textContent,"Copied"));
+ucHost.addEventListener("click",e=>{const c=e.target.closest("[data-uc-copy]"),o=e.target.closest("[data-uc-open]");
+  if(c){const row=c.closest(".uc");say(row.querySelector(".said"),row.querySelector("pre").textContent,"Copied")}
+  else if(o){Object.assign(ps,full(USECASES[+o.dataset.ucOpen]));syncPlay();setTab("overview");$("playStage").scrollIntoView({block:"center"})}});
+["variation","type","state","label"].forEach(k=>$("p-"+k).addEventListener("input",e=>{ps[k]=e.target.value;syncPlay()}));
+$("p-isDisable").addEventListener("change",e=>{ps.isDisable=e.target.checked;syncPlay()});
+
+const ui={theme:"hub",size:"mobile"},uiB={theme:PBI.theme,size:PBI.size};
+const cur=()=>view==="pbi"?uiB:ui;
+function applyUi(){
+  /* each view keeps its own choice; the PBI view starts from what its record sets */
+  const set=(x,theme,size)=>{if(theme==="casino")x.dataset.theme="casino";else delete x.dataset.theme;if(size==="kiosk")x.dataset.size="kiosk";else delete x.dataset.size};
+  [$("playStage"),$("inspA").querySelector(".stage"),...document.querySelectorAll("#allView .ucst")].forEach(x=>set(x,ui.theme,ui.size));[$("inspB").querySelector(".stage"),...document.querySelectorAll("#pbiView .ucst")].forEach(x=>set(x,uiB.theme,uiB.size));
+  document.querySelectorAll("[data-theme-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.themeSet===cur().theme)));
+  document.querySelectorAll("[data-size-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.sizeSet===cur().size)));
+  insA.refresh();insB.refresh();
+}
+document.querySelector(".switch").addEventListener("click",e=>{const t=e.target.closest("[data-theme-set]"),z=e.target.closest("[data-size-set]");
+  if(t){cur().theme=t.dataset.themeSet;applyUi()}else if(z){cur().size=z.dataset.sizeSet;applyUi()}
+  if((t||z)&&view==="pbi")location.hash=pbiHash(PBI.pbi)});
+function pbiHash(id){return "pbi-"+id+(uiB.theme==="casino"?"-casino":"")+(uiB.size==="kiosk"&&PBIS[id].platform!=="Android"?"-kiosk":"")}
+const ADO_BASE="https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too";
+/* the PBI view is filled from the record of the PBI in the deep link */
+function fillPbi(){
+  $("pbiTitle").textContent=PBI.title;$("pbiNum").textContent="PBI "+PBI.pbi;$("goAdo").href=ADO_BASE+"/_workitems/edit/"+PBI.pbi;
+  const ic=`<span class="dv mi" aria-hidden="true">${PBI.platform==="iOS"?"apple":"android"}</span>`;
+  $("pbiMeta").innerHTML=`<span class="chip upcoming">Upcoming</span><span class="chip plat">${ic}Platform: ${PBI.platform}</span><span class="chip">Team: ${PBI.team}</span>`;
+  document.querySelectorAll(".pbiplat").forEach(x=>x.innerHTML=PF[PBI.platform]);
+  $("pbiSel").value=String(PBI.pbi);
+}
+/* use cases of the doc, rendered with the change of the PBI */
+const pbiUc=$("pbiUc"),UCP=USECASES.filter(u=>!u.up);
+pbiUc.innerHTML=UCP.map(u=>`<article class="uc upc"><header><div class="uct">${figName(full(u))}</div><span class="chip upcoming">Upcoming</span></header><div class="ucp pbiplat"></div><div class="ucst${u.variation==="optionalWhite"?" dk":""}"></div></article>`).join("");
+[...pbiUc.querySelectorAll(".ucst")].forEach((m,i)=>window.HubKit.mount(m).render(full(UCP[i])));
+/* appearance of the doc: Device follows the system, Light and Dark are kept in this browser */
+let mode="auto";try{mode=localStorage.getItem("hubds-mode")||"auto"}catch(e){}
+const mq=matchMedia("(prefers-color-scheme: dark)");
+function applyMode(){document.documentElement.dataset.mode=mode==="dark"||(mode==="auto"&&mq.matches)?"dark":"light";document.querySelectorAll("[data-mode-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.modeSet===mode)))}
+document.querySelector(".modeseg").addEventListener("click",e=>{const b=e.target.closest("[data-mode-set]");if(!b)return;mode=b.dataset.modeSet;try{localStorage.setItem("hubds-mode",mode)}catch(e){}applyMode()});
+if(mq.addEventListener)mq.addEventListener("change",applyMode);applyMode();
+let railHidden=false;
+function setRail(h){railHidden=!!h;document.querySelector(".shell").classList.toggle("norail",railHidden);const b=$("railTog");b.setAttribute("aria-expanded",String(!railHidden));b.querySelector("span").textContent=railHidden?"Show menu":"Hide menu";insA.refresh();insB.refresh()}
+$("railTog").addEventListener("click",()=>setRail(!railHidden));
+let tab="overview";const TABS=["overview","specs","usecases"];
+function setTab(t,go){tab=TABS.includes(t)?t:"overview";
+  document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===tab)));
+  document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab);insA.refresh();
+  if(go){const e=$(go);if(e)e.scrollIntoView({block:"start"})}}
+document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t)setTab(t.dataset.tab)});
+$("allView").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)$(g.dataset.go).scrollIntoView({block:"start"})});
+let view="all";
+function route(){
+  /* deep link: #pbi-<number>, then optional -casino and -kiosk. Without them the view opens in HUB App, Mobile */
+  const m=/^#pbi-(\d+)(-casino)?(-kiosk)?$/.exec(location.hash),pbi=!!(m&&PBIS[m[1]]);
+  if(pbi){PBI=PBIS[m[1]];uiB.theme=m[2]?"casino":"hub";uiB.size=m[3]&&PBI.platform!=="Android"?"kiosk":"mobile"}fillPbi();
+  /* Kiosk is iOS only, so an Android PBI has no Size choice */
+  $("sizeTog").hidden=pbi&&PBI.platform==="Android";
+  $("allView").style.display=pbi?"none":"flex";
+  $("pbiView").hidden=!pbi;$("pbiView").style.display=pbi?"flex":"none";
+  $("viewAll").setAttribute("aria-pressed",String(!pbi));$("viewPbi").setAttribute("aria-pressed",String(pbi));
+  document.querySelectorAll(".pbisel,.switch .link").forEach(x=>x.hidden=!pbi);view=pbi?"pbi":"all";applyUi();
+}
+$("viewAll").addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);route()});
+$("viewPbi").addEventListener("click",()=>{location.hash=pbiHash($("pbiSel").value)});
+$("pbiSel").addEventListener("change",e=>{location.hash=pbiHash(e.target.value)});
+addEventListener("hashchange",route);
+addEventListener("resize",()=>{insA.refresh();insB.refresh()});
+
+function start(d){
+  d=d||{};[["a",insA],["b",insB]].forEach(([k,i])=>{const o=d[k];if(o&&o.plat){i.st.plat=o.plat;if(o.sel===null||(o.sel&&ITEMS[o.sel.i]))i.st.sel=o.sel}});
+  if(d.p&&VARIATIONS.includes(d.p.variation))Object.assign(ps,d.p);
+  if(d.ui&&d.ui.theme){ui.theme=d.ui.theme==="casino"?"casino":"hub";ui.size=d.ui.size==="kiosk"?"kiosk":"mobile"}
+  syncPlay();route();applyUi();setTab(d.tab);setRail(d.rail);document.querySelectorAll("#pbiView pre.code").forEach(x=>{if(!x.closest(".codebar"))setCode(x,x.textContent)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{insA.refresh();insB.refresh()});
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({a:insA.st,b:insB.st,p:ps,ui,tab,rail:railHidden}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+</script>
+</body>
+</html>
