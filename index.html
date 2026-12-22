@@ -664,11 +664,11 @@ const DOCS={
     if(s.stacked)L.push("// stacked: a layout of the Figma component, not a code property");return L.join("\n")},
   behHtml:D.fb_beh,logHtml:D.fb_log,propsHtml:D.fb_props,propsFoot:"On iOS the layout comes from which of infoLabel, toggleLabel or checkboxLabel is set. On Android it comes from type.",
   usecases:FB_UC,pbis:[2498912,2498934],grid:{cols:2,items:FB_UC},
-  pbiSum:"The padding and the gaps of the bar move from fixed values to the spacing scale. The padding goes from 16 to SpacingMD, which is 20 in the New UI. The buttons are Regular Buttons, already updated in their own PBI. The behavior of the bar does not change.",
-  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Top border",val:"1",note:"BorderDefault"},{h:"Padding"},modern?{k:"All sides",val:"SpacingMD",note:"20",chg:true,was:"16",hl:"pad"}:{k:"All sides",val:"16",hl:"pad"}];
+  pbiSum:"The padding and the gaps of the bar move from fixed values to the spacing scale. The buttons are Regular Buttons, already updated in their own PBI. The behavior of the bar does not change.",
+  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Top border",val:"1",note:"BorderDefault"},{h:"Padding"},modern?{k:"All sides",val:"SpacingMD",chg:true,was:"16",hl:"pad"}:{k:"All sides",val:"16",hl:"pad"}];
     if(!s||s.secondary||s.stacked)r.push({h:"Buttons"},modern?{k:"Gap",val:"Spacing2XS",chg:true,was:"8",hl:"gap"}:{k:"Gap",val:"8",hl:"gap"});
-    if(s&&(s.content==="info"||s.content==="checkbox"))r.push({h:"Content above"},modern?{k:"Gap to divider",val:"SpacingMD",note:"20",chg:true,was:"16"}:{k:"Gap to divider",val:"16"},{k:"Divider",val:"1",note:"BorderDefault"});
-    if(s&&s.content==="toggle")r.push({h:"Content above"},modern?{k:"Text row",val:"SpacingMD",note:"20, top and bottom",chg:true,was:"16"}:{k:"Text row",val:"16",note:"top and bottom"},{k:"Divider",val:"1",note:"BorderDefault"});
+    if(s&&(s.content==="info"||s.content==="checkbox"))r.push({h:"Content above"},modern?{k:"Gap to divider",val:"SpacingMD",chg:true,was:"16"}:{k:"Gap to divider",val:"16"},{k:"Divider",val:"1",note:"BorderDefault"});
+    if(s&&s.content==="toggle")r.push({h:"Content above"},modern?{k:"Text row",val:"SpacingMD",note:"top and bottom",chg:true,was:"16"}:{k:"Text row",val:"16",note:"top and bottom"},{k:"Divider",val:"1",note:"BorderDefault"});
     return r.concat(nested(modern))},
   inspector:(host,modern)=>mountComposite(host,DOCS["fixed-buttons"],modern)}
 };
