@@ -614,7 +614,7 @@ const BGT={stacked:"STACKED",sideBySideEqual:"SIDE_BY_SIDE_EQUAL",sideBySidePart
 const bg=(title,layoutType,first,second,buttons)=>({title,state:{layoutType,buttons:String(buttons||2),first,second}});
 const fb=(title,o)=>({title,state:Object.assign({content:"none",secondary:true,link:false,isDisabled:false,stacked:false},o)});
 const BG_UC=[bg("Stacked \u00b7 Primary + Secondary","stacked","primary","secondary"),bg("Stacked \u00b7 Primary + Tertiary","stacked","primary","tertiary"),bg("Stacked \u00b7 Secondaries","stacked","secondary","secondary"),bg("Side by side \u00b7 Secondary + Primary","sideBySideEqual","secondary","primary"),bg("Side by side \u00b7 Secondaries","sideBySideEqual","secondary","secondary"),bg("Partial \u00b7 Tertiary + Primary","sideBySidePartial","tertiary","primary"),bg("Partial \u00b7 Tertiary + Secondary","sideBySidePartial","tertiary","secondary")];
-const FB_UC=[fb("Single Button",{secondary:false}),fb("Two Buttons",{}),fb("With Info",{content:"info"}),fb("With Toggle",{content:"toggle"}),fb("With Checkbox",{content:"checkbox"}),fb("With Checkbox and Link",{content:"checkbox",link:true}),fb("Stacked",{stacked:true})];
+const FB_UC=[fb("Single Button",{secondary:false}),fb("Two Buttons",{}),fb("With Info",{content:"info",secondary:false}),fb("With Info (Tertiary)",{content:"info"}),fb("With Toggle",{content:"toggle"}),fb("With Checkbox",{content:"checkbox"}),fb("Checkbox Multiple Lines and Link",{content:"checkbox",link:true,secondary:false}),fb("Stacked",{stacked:true})];
 const RB_UC=USECASES.filter(u=>!u.up).map(u=>({title:figName(full(u)),state:full(u)}));
 
 /* The docs of this example. Everything on the page is drawn from the record of the component in view. */
@@ -668,7 +668,7 @@ const DOCS={
   rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Top border",val:"1",note:"BorderDefault"},{h:"Padding"},modern?{k:"All sides",val:"SpacingMD",note:"20",chg:true,was:"16",hl:"pad"}:{k:"All sides",val:"16",hl:"pad"}];
     if(!s||s.secondary||s.stacked)r.push({h:"Buttons"},modern?{k:"Gap",val:"Spacing2XS",chg:true,was:"8",hl:"gap"}:{k:"Gap",val:"8",hl:"gap"});
     if(s&&(s.content==="info"||s.content==="checkbox"))r.push({h:"Content above"},modern?{k:"Gap to divider",val:"SpacingMD",note:"20",chg:true,was:"16"}:{k:"Gap to divider",val:"16"},{k:"Divider",val:"1",note:"BorderDefault"});
-    if(s&&s.content==="toggle")r.push({h:"Content above"},modern?{k:"Text row",val:"SpacingMD",note:"top and bottom",chg:true,was:"20"}:{k:"Text row",val:"20",note:"top and bottom"},{k:"Divider",val:"1",note:"BorderDefault"});
+    if(s&&s.content==="toggle")r.push({h:"Content above"},modern?{k:"Text row",val:"SpacingMD",note:"20, top and bottom",chg:true,was:"16"}:{k:"Text row",val:"16",note:"top and bottom"},{k:"Divider",val:"1",note:"BorderDefault"});
     return r.concat(nested(modern))},
   inspector:(host,modern)=>mountComposite(host,DOCS["fixed-buttons"],modern)}
 };
