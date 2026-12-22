@@ -150,6 +150,10 @@ a.devops,.relbtns a{text-decoration:none}
 <style>
 .card{border:1px solid var(--doc-border-default);border-radius:24px;overflow:hidden}
 .card>h2{font-size:18px;padding:20px 20px 16px}
+/* card title with controls on its right: in the PBI view, Theme and Size live in the specs card */
+.cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 20px 16px}
+.cardhead h2{font-size:18px}
+#togsB{display:flex}
 .play{display:grid;grid-template-columns:minmax(0,1fr) 288px;border-top:1px solid var(--doc-border-default)}
 #inspA .play,#inspB .play{min-height:500px;grid-template-columns:minmax(0,1fr) 336px}
 /* wider panel and narrower label column, so long token names such as SurfaceDefaultTransparent stay on one line */
@@ -348,7 +352,7 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
   </section>
 
   <section class="card">
-    <h2>Inspect for This PBI</h2>
+    <div class="cardhead"><h2>Inspect for This PBI</h2><div id="togsB"></div></div>
     <p class="note sub">Changed properties are highlighted: old value crossed out, new value in bold. Click a variation to see its changes.</p>
     <div id="inspB"></div>
   </section>
@@ -694,7 +698,7 @@ function applyUi(){
   document.querySelectorAll("[data-size-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.sizeSet===cur().size)));
   insA.refresh();insB.refresh();
 }
-document.querySelector(".switch").addEventListener("click",e=>{const t=e.target.closest("[data-theme-set]"),z=e.target.closest("[data-size-set]");
+$("togs").addEventListener("click",e=>{const t=e.target.closest("[data-theme-set]"),z=e.target.closest("[data-size-set]");
   if(t){cur().theme=t.dataset.themeSet;applyUi()}else if(z){cur().size=z.dataset.sizeSet;applyUi()}
   if((t||z)&&view==="pbi")location.hash=pbiHash(PBI.pbi)});
 function pbiHash(id){return "pbi-"+id+(uiB.theme==="casino"?"-casino":"")+(uiB.size==="kiosk"&&PBIS[id].platform!=="Android"?"-kiosk":"")}
@@ -730,6 +734,7 @@ function route(){
   fillPbi();
   /* Kiosk is iOS only, so an Android PBI has no Size choice */
   $("sizeTog").hidden=pbi&&PBI.platform==="Android";
+  (pbi?$("togsB"):document.querySelector(".switch")).append($("togs"));
   $("allView").style.display=pbi?"none":"flex";
   $("pbiView").hidden=!pbi;$("pbiView").style.display=pbi?"flex":"none";
   $("viewAll").setAttribute("aria-pressed",String(!pbi));$("viewPbi").setAttribute("aria-pressed",String(pbi));
