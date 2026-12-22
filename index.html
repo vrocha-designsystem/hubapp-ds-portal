@@ -83,6 +83,11 @@ a.devops,.relbtns a{text-decoration:none}
 .chip.code{font-weight:400}
 .chip.plat{display:inline-flex;align-items:center;gap:4px}
 .pbihead .meta .chip{font-weight:400}
+/* pills share one height and center their content, so a row of them lines up */
+.chip{display:inline-flex;align-items:center;box-sizing:border-box;height:28px;padding-top:0;padding-bottom:0;line-height:1;white-space:nowrap}
+.htitle .chip{height:32px}
+.pbihead .meta .st{box-sizing:border-box;height:28px;padding-top:0;padding-bottom:0;line-height:1}
+.pf{box-sizing:border-box;height:24px;padding-top:0;padding-bottom:0;line-height:1}
 .pbihead .meta .st{cursor:default}
 .chip.incode{background:var(--st-incode-bg);color:var(--st-incode);border-color:transparent}
 .chip.upcoming{background:var(--st-soon-bg);color:var(--st-soon);border-color:transparent}
