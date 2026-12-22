@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HUB App DS portal example</title>
-<meta name="claude:search" content="Example page of a design system documentation portal for the HUB App Regular Button, with light and dark modes. It has a live button preview with variant and state controls, handoff specs with measures and callouts, a properties table, and a second view opened by a deep link that shows only what one PBI changes, with the Available and Upcoming specs side by side. Component docs, design system portal, changelog by work item.">
+<meta name="claude:search" content="Example page of a design system documentation portal for the HUB App Regular Button, Button Group and Fixed Buttons, with light and dark modes. It has a live button preview with variant and state controls, handoff specs with measures and callouts, a properties table, and a second view opened by a deep link that shows only what one PBI changes, with the Available and Upcoming specs side by side. Component docs, design system portal, changelog by work item.">
 <script>(function(){var m="auto";try{m=localStorage.getItem("hubds-mode")||"auto"}catch(e){}document.documentElement.dataset.mode=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"})();</script>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
@@ -45,6 +45,9 @@ html[data-mode="dark"] .pbisel select,html[data-mode="dark"] .insp select{backgr
 .rail h2{font:700 12px/1.5 var(--font-content);color:var(--doc-content-alternate);margin-bottom:4px}
 .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rail li{padding:8px 12px;border-radius:9999px;color:var(--doc-content-alternate)}
+.rail li.lk{padding:0}
+.rail li.lk a{display:block;padding:8px 12px;border-radius:9999px;color:inherit;font-weight:inherit;text-decoration:none}
+.rail li.lk:not(.on) a:hover{background:var(--doc-subtle)}
 .rail li.on{background:var(--doc-surface-primary);color:var(--doc-content-inverse);font-weight:700}
 .rail .note{font-size:12px;color:var(--doc-content-alternate);margin:0;padding:0}
 main{padding:32px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;gap:24px;min-width:0}
@@ -61,9 +64,9 @@ a.devops,.relbtns a{text-decoration:none}
 <div class="shell">
 <nav class="rail" aria-label="Components">
   <div class="brand">HUB App Design System<span>Portal example</span></div>
-  <div><h2>Buttons</h2><ul><li class="on">Regular Button</li><li>Button Group</li><li>Fixed Buttons</li><li>Icon Close Button</li></ul></div>
+  <div><h2>Buttons</h2><ul><li class="lk on" data-doc="regular-button"><a href="#regular-button">Regular Button</a></li><li class="lk" data-doc="button-group"><a href="#button-group">Button Group</a></li><li class="lk" data-doc="fixed-buttons"><a href="#fixed-buttons">Fixed Buttons</a></li><li>Icon Close Button</li></ul></div>
   <div><h2>Cards</h2><ul><li>Item Card</li><li>Widget Card</li><li>Link Tile</li></ul></div>
-  <div class="railfoot"><p class="note">Only Regular Button is built in this example.</p>
+  <div class="railfoot"><p class="note">Regular Button, Button Group and Fixed Buttons are built in this example.</p>
   <div class="modeset"><span>Appearance</span><div class="seg sm modeseg" role="group" aria-label="Appearance"><button type="button" data-mode-set="auto" aria-pressed="true">Device</button><button type="button" data-mode-set="light" aria-pressed="false">Light</button><button type="button" data-mode-set="dark" aria-pressed="false">Dark</button></div></div></div>
 </nav>
 
@@ -130,15 +133,15 @@ a.devops,.relbtns a{text-decoration:none}
 </style>
 <header class="hero">
   <div class="herotx">
-    <div class="htop"><div class="htitle"><h1>Regular Button</h1><span class="chip incode">In Code</span></div><span class="lastup">Last update: Dec 2026</span></div>
-    <p>Regular Buttons trigger a single action, such as confirming, continuing or opening a flow</p>
+    <div class="htop"><div class="htitle"><h1 id="docName"></h1><span class="chip incode">In Code</span></div><span class="lastup">Last update: Dec 2026</span></div>
+    <p id="docDesc"></p>
   </div>
   <div class="switch">
     <div class="vswitch" role="group" aria-label="View">
       <button type="button" id="viewAll" class="st av" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6l2.5 2.5 5.1-5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AVAILABLE</button>
       <button type="button" id="viewPbi" class="st up" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>UPCOMING</button>
     </div>
-    <label class="pbisel" for="pbiSel">PBI<select id="pbiSel"><option value="2491574">2491574</option><option value="2491615">2491615</option></select></label>
+    <label class="pbisel" for="pbiSel">PBI<select id="pbiSel"></select></label>
     <div class="togs" id="togs"><div class="tog"><span>Theme</span><div class="seg sm" role="group" aria-label="Theme"><button type="button" data-theme-set="hub" aria-pressed="true">HUB App</button><button type="button" data-theme-set="casino" aria-pressed="false">Casino</button></div></div>
     <div class="tog" id="sizeTog"><span>Size</span><div class="seg sm" role="group" aria-label="Size"><button type="button" data-size-set="mobile" aria-pressed="true">Mobile</button><button type="button" data-size-set="kiosk" aria-pressed="false">Kiosk</button></div></div></div>
   </div>
@@ -170,7 +173,7 @@ a.devops,.relbtns a{text-decoration:none}
 .stage[data-theme="casino"] .set .rh.dkrow{color:var(--content-alternate)}
 .uchead{display:flex;align-items:center;gap:12px;padding:0 20px 16px;font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
 .uchead .seg button{min-height:0;padding:4px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
-.ucgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:0 20px 20px}
+.ucgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--ucmin,300px)),1fr));gap:16px;padding:0 20px 20px}
 .uc{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--doc-border-default);border-radius:16px;min-width:0}
 .uc.upc{border:1px dashed var(--st-soon-line)}
 .uc .ucs{margin-top:-8px}
@@ -188,7 +191,7 @@ a.devops,.relbtns a{text-decoration:none}
 .uc .uct{font-weight:700}
 .uc .ucs{font-size:12px;color:var(--doc-content-alternate)}
 .note{margin:0;padding:0 20px 16px;max-width:75ch}
-.note.sub{margin-top:-8px;color:var(--doc-content-alternate)}
+.note.sub{max-width:none;margin-top:-8px;color:var(--doc-content-alternate)}
 #allView td.kind{width:170px}
 
 .ov{position:absolute;inset:0;cursor:pointer}
@@ -223,6 +226,13 @@ a.devops,.relbtns a{text-decoration:none}
 .layers button[aria-pressed="true"]{background:#0D99FF;border-color:#0D99FF;color:#FFFFFF;font-weight:700}
 .prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;font:400 12px/1.5 var(--font-content);padding:4px 8px;margin:0 -8px;border:0;border-radius:6px;background:none;color:var(--doc-content-default);cursor:pointer}
 .prow:hover{background:var(--doc-subtle)}
+/* composite components (Button Group, Fixed Buttons): a grid of variations on the spec canvas */
+.cv.cvc{width:100%;min-width:0;align-items:flex-start}
+.cgrid{display:grid;gap:36px 40px;align-items:start;justify-content:center;width:100%}
+#sec-interact .play{grid-template-columns:minmax(0,1fr) 336px}
+.cgrid .ch{display:block;font-size:12px;line-height:1;color:var(--content-alternate);padding:0 0 10px}
+.ucm{max-width:100%}
+#playCtl label{grid-template-columns:104px minmax(0,1fr)}
 .vbox{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--doc-border-default);border-radius:12px}
 .vbox .vt{font:700 14px/1.25 var(--font-content);color:var(--doc-content-default)}
 .prow .k{color:var(--doc-content-alternate)}
@@ -279,46 +289,26 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
 <div id="allView" style="display:flex;flex-direction:column;gap:24px">
   <div class="tabs" role="tablist" aria-label="Regular Button documentation"><button type="button" role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8.2v4.3M9 5.4v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Overview</button><button type="button" role="tab" data-tab="specs" aria-selected="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 5 2.5 9l4 4M11.5 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Specs</button><button type="button" role="tab" data-tab="usecases" aria-selected="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h7.5L14 5.5V15H4zM6.5 8h5M6.5 11h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Use Cases</button></div>
   <div class="tp" data-panel="overview">
-    <ul class="sum">
-      <li>Triggers a single action, such as confirming, continuing or opening a flow</li>
-      <li>Grows with its label and can fill the width of its container. The label never truncates</li>
-      <li>Can be disabled when the action is not available, and can show a loading spinner while the action runs</li>
-    </ul>
+    <ul class="sum" id="docSum"></ul>
   <section class="card" id="sec-interact">
     <h2>Interact</h2>
     <div class="play">
-      <div class="stage" id="playStage"><div id="playMnt" style="--corner-radius-full:4px;--btn-pv:var(--space-s)"></div></div>
-      <aside class="insp"><section><h3>Component properties</h3>
-        <label for="p-variation">variation<select id="p-variation"><option>primary</option><option>secondary</option><option>tertiary</option><option>optionalWhite</option><option>optionalGray</option></select></label>
-        <label for="p-type">type<select id="p-type"><option>regular</option><option>small</option></select></label>
-        <label for="p-state">state<select id="p-state"><option>normal</option><option>loading</option><option>success</option></select></label>
-        <label for="p-label">label<input id="p-label" maxlength="24"></label>
-        <label class="chk" for="p-isDisable"><input type="checkbox" id="p-isDisable">isDisable</label>
-      </section></aside>
+      <div class="stage" id="playStage"></div>
+      <aside class="insp"><section id="playCtl"></section></aside>
     </div>
     <div class="codebar"><div class="chead"><h3>Code</h3><div class="seg sm" role="group" aria-label="Platform"><button type="button" data-pplat="iOS"><span class="dv mi" aria-hidden="true">apple</span>iOS</button><button type="button" data-pplat="Android"><span class="dv mi" aria-hidden="true">android</span>Android</button></div></div><div class="cb"><pre class="code" id="playPre"></pre><div class="cbt"><span class="said" id="playSaid" role="status"></span><button type="button" class="cpi" id="playCopy" aria-label="Copy code" title="Copy code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div></div>
   </section>
   <section class="card" id="sec-behavior">
     <h2>Behavior</h2>
     <div class="scroll"><table>
-      <tbody>
-        <tr><td class="kind">Tap</td><td>Pressed shows while the finger is down. Releasing runs the action once.</td></tr>
-        <tr><td class="kind">Tap with loading</td><td>A spinner appears before the label while the action runs. When it ends, the screen moves on or the button returns to Enabled.</td></tr>
-        <tr><td class="kind">Disabled</td><td>Taps are ignored: no pressed state and no action.</td></tr>
-      </tbody>
+      <tbody id="docBeh"></tbody>
     </table></div>
   </section>
   <section class="card" id="sec-changelog">
     <h2>Changelog</h2>
     <div class="scroll"><table>
       <thead><tr><th>When</th><th>Type</th><th>Change</th><th>Team</th><th>Reference</th></tr></thead>
-      <tbody>
-        <tr class="chg"><td><span class="chip upcoming">Upcoming</span></td><td>Enhancement</td><td>New UI on Android: corner radius and spacing move to variables.</td><td>Carnival Gurus</td><td><a href="#pbi-2491615">View changes</a></td></tr>
-        <tr class="chg"><td><span class="chip upcoming">Upcoming</span></td><td>Enhancement</td><td>New UI on iOS: corner radius and spacing move to variables and the button becomes a capsule.</td><td>Carnival Gurus</td><td><a href="#pbi-2491574">View changes</a></td></tr>
-        <tr><td>Dec 2025</td><td>Enhancement</td><td>iPad variation: spacing, padding and font sizes adjusted for iPad, and the pressed state added to every variation.</td><td>Team 5 - Modernizers</td><td>ADO 2204413</td></tr>
-        <tr><td>Aug 2023</td><td>Enhancement</td><td>Loading state: spinner animation inside the button and haptic feedback when the action completes.</td><td>Team 10 - Chilaquiles Drinks</td><td>ADO 1661328, ADO 1661345</td></tr>
-        <tr><td>Jun 2023</td><td>New</td><td>Small size added to the Regular Button (36 min height).</td><td>Team 10 - Chilaquiles Drinks</td><td>ADO 1740018, ADO 1681591</td></tr>
-      </tbody>
+      <tbody id="docLog"></tbody>
     </table></div>
   </section>
   </div>
@@ -326,23 +316,15 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
   <section class="card" id="sec-specs">
     <h2>Specs</h2>
     <div id="inspA"></div>
-    <p class="foot">With nothing selected, the panel shows what every variation shares. Click a variation to see its spacing and colors, or its text to see the text style. Click a value to copy it.</p>
+    <p class="foot">With nothing selected, the panel shows what every variation shares. Click a variation to see its own values. Click a value to copy it.</p>
   </section>
   <section class="card" id="sec-props">
     <h2>Properties</h2>
     <div class="scroll"><table>
-      <thead><tr><th>iOS: SUIButtonV2</th><th>Android: CclRegularButton</th></tr></thead>
-      <tbody>
-        <tr><td><code>label</code>: String</td><td><code>label</code>: String</td></tr>
-        <tr><td><code>variation</code>: primary, secondary, tertiary, optional(white), optional(gray)</td><td><code>variant</code>: PRIMARY, SECONDARY, TERTIARY, OPTIONAL_1 (gray), OPTIONAL_2 (white)</td></tr>
-        <tr><td><code>type</code>: regular, small</td><td><code>type</code>: REGULAR, SMALL</td></tr>
-        <tr><td><code>state</code>: loading</td><td><code>type</code>: SPINNER</td></tr>
-        <tr><td><code>isDisable</code>: true</td><td><code>isEnabled</code>: false</td></tr>
-        <tr><td><code>state</code>: success</td><td>-</td></tr>
-        <tr><td>-</td><td><code>contentDescription</code>: String</td></tr>
-      </tbody>
+      <thead><tr id="propHead"></tr></thead>
+      <tbody id="docProps"></tbody>
     </table></div>
-    <p class="foot">Regular is 44 high. Small is 36 high with a 44 tap area. Loading shows a 24 spinner and a gap before the label.</p>
+    <p class="foot" id="propFoot"></p>
   </section>
   </div>
   <div class="tp" data-panel="usecases" hidden>
@@ -350,7 +332,7 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
     <h2>Use Cases</h2>
     <div class="uchead"><span>Code for</span><div class="seg sm" role="group" aria-label="Platform"><button type="button" data-pplat="iOS"><span class="dv mi" aria-hidden="true">apple</span>iOS</button><button type="button" data-pplat="Android"><span class="dv mi" aria-hidden="true">android</span>Android</button></div></div>
     <div id="useCases" class="ucgrid"></div>
-    <p class="foot">The use cases of the Figma doc, ready to copy, plus what is upcoming for the component. An Upcoming card shows the button as it will be after its PBI and always shows the code of the platform of that PBI.</p>
+    <p class="foot">An Upcoming card shows the component as it will be after its PBI and always shows the code of the platform of that PBI.</p>
   </section>
   </div>
 </div>
@@ -361,7 +343,7 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
       <div class="pbn"><h2 id="pbiTitle"></h2><span class="chip" id="pbiNum"></span></div>
       <a class="copy devops" id="goAdo" target="_blank" rel="noopener">Go to DevOps<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a>
     </div>
-    <p class="pbsum">Corner radius and spacing move to variables: the button becomes a capsule, and its horizontal padding and gap read the spacing scale. The vertical padding is removed, so the height comes only from the size.</p>
+    <p class="pbsum" id="pbiSum"></p>
     <div class="meta" id="pbiMeta"></div>
   </section>
 
@@ -385,16 +367,14 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
 <script>
 const $=id=>document.getElementById(id);
 const VARIATIONS=["primary","secondary","tertiary","optionalWhite","optionalGray"];
-/* The PBI record. The page, the inspector marks and the table are built from it. */
+/* What the Regular Button PBIs change. The inspector marks are built from it. */
 const CH={cornerRadius:{before:"4",after:"RadiusFull"},paddingVertical:{before:"12",after:"0"},paddingHorizontal:{before:"16",after:"SpacingSM"},spinnerGap:{before:"8",after:"Spacing2XS"}};
-const PBIS={
- 2491574:{pbi:2491574,title:"Buttons Update",platform:"iOS",team:"Carnival Gurus",state:"Done",sprint:"CG Sprint 25",effort:3,theme:"hub",size:"mobile",changes:CH,
-  valid:"Builds RBTN2-2.0.0 and RBTN2-2.0.1. QA validated and Design approved on Dec 10. Accessibility tested with VoiceOver on Dec 11, with no High or Critical issues.",
-  related:[[2490892,"Parent feature 2490892"],[2491615,"PBI 2491615, Android"],[2491573,"PBI 2491573"],[2491629,"PBI 2491629"],[2498912,"PBI 2498912"]]},
- 2491615:{pbi:2491615,title:"Buttons Update",platform:"Android",team:"Carnival Gurus",state:"Active",sprint:"CG Sprint 26",effort:2,theme:"hub",size:"mobile",changes:CH,
-  valid:"In development, with two pull requests linked. No build shared in the PBI yet.",
-  related:[[2490892,"Parent feature 2490892"],[2491574,"PBI 2491574, iOS"]]}};
-const DEF=PBIS[2491574];let PBI=DEF;
+/* One record per PBI: the deep link #pbi-<number> opens the doc of its component in the PBI view */
+const PB=(pbi,doc,title,platform,changes)=>({pbi,doc,title,platform,team:"Carnival Gurus",changes});
+const PBIS={2491574:PB(2491574,"regular-button","Buttons Update","iOS",CH),2491615:PB(2491615,"regular-button","Buttons Update","Android",CH),
+ 2491629:PB(2491629,"button-group","Button Group Component Update","iOS"),2491630:PB(2491630,"button-group","Button Group Component Update","Android"),
+ 2498912:PB(2498912,"fixed-buttons","Fixed Button Update","iOS"),2498934:PB(2498934,"fixed-buttons","Fixed Button Update","Android")};
+let PBI=PBIS[2491574];
 /* tokens.css names to design system names. Colors convert by name; spacing converts by value (Modern scale). */
 const SPACE={"--btn-pv":"SpacingXS","--space-2xs":"Spacing3XS","--space-xs":"Spacing2XS","--space-s":"SpacingXS","--space-md":"SpacingSM","--space-l":"SpacingMD","--space-xl":"SpacingLG","--space-3xl":"SpacingXL"};
 const cssVar=str=>((str||"").match(/var\((--[a-z0-9-]+)\)/)||[])[1];
@@ -542,42 +522,172 @@ function codeFor(t,plat){
     if(t.state==="success")L.push("// success: no Android equivalent verified")}
   return L.join("\n");
 }
-const insA=mountInspector($("inspA"),false,false),insB=mountInspector($("inspB"),true,false);
-
-/* Interact: the same component, live, with every property open */
-const ps=full({}),play=window.HubKit.mount($("playMnt"));
-function syncPlay(){play.render(Object.assign({},ps,{label:ps.label||"Button label"}));
-  $("playStage").classList.toggle("ow",ps.variation==="optionalWhite");
-  ["variation","type","state"].forEach(k=>$("p-"+k).value=ps[k]);$("p-isDisable").checked=ps.isDisable;if($("p-label").value!==ps.label)$("p-label").value=ps.label;renderCode()}
-let pplat="iOS";
+const D={"rb_beh": "        <tr><td class=\"kind\">Tap</td><td>Pressed shows while the finger is down. Releasing runs the action once.</td></tr>\n        <tr><td class=\"kind\">Tap with loading</td><td>A spinner appears before the label while the action runs. When it ends, the screen moves on or the button returns to Enabled.</td></tr>\n        <tr><td class=\"kind\">Disabled</td><td>Taps are ignored: no pressed state and no action.</td></tr>", "rb_log": "        <tr class=\"chg\"><td><span class=\"chip upcoming\">Upcoming</span></td><td>Enhancement</td><td>New UI on Android: corner radius and spacing move to variables.</td><td>Carnival Gurus</td><td><a href=\"#pbi-2491615\">View changes</a></td></tr>\n        <tr class=\"chg\"><td><span class=\"chip upcoming\">Upcoming</span></td><td>Enhancement</td><td>New UI on iOS: corner radius and spacing move to variables and the button becomes a capsule.</td><td>Carnival Gurus</td><td><a href=\"#pbi-2491574\">View changes</a></td></tr>\n        <tr><td>Dec 2025</td><td>Enhancement</td><td>iPad variation: spacing, padding and font sizes adjusted for iPad, and the pressed state added to every variation.</td><td>Team 5 - Modernizers</td><td><a href=\"https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too/_workitems/edit/2204413\" target=\"_blank\" rel=\"noopener\">PBI 2204413</a></td></tr>\n        <tr><td>Aug 2023</td><td>Enhancement</td><td>Loading state: spinner animation inside the button and haptic feedback when the action completes.</td><td>Team 10 - Chilaquiles Drinks</td><td><a href=\"https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too/_workitems/edit/1661328\" target=\"_blank\" rel=\"noopener\">PBI 1661328</a>, <a href=\"https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too/_workitems/edit/1661345\" target=\"_blank\" rel=\"noopener\">PBI 1661345</a></td></tr>\n        <tr><td>Jun 2023</td><td>New</td><td>Small size added to the Regular Button (36 min height).</td><td>Team 10 - Chilaquiles Drinks</td><td><a href=\"https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too/_workitems/edit/1740018\" target=\"_blank\" rel=\"noopener\">PBI 1740018</a>, <a href=\"https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too/_workitems/edit/1681591\" target=\"_blank\" rel=\"noopener\">PBI 1681591</a></td></tr>", "rb_props": "        <tr><td><code>label</code>: String</td><td><code>label</code>: String</td></tr>\n        <tr><td><code>variation</code>: primary, secondary, tertiary, optional(white), optional(gray)</td><td><code>variant</code>: PRIMARY, SECONDARY, TERTIARY, OPTIONAL_1 (gray), OPTIONAL_2 (white)</td></tr>\n        <tr><td><code>type</code>: regular, small</td><td><code>type</code>: REGULAR, SMALL</td></tr>\n        <tr><td><code>state</code>: loading</td><td><code>type</code>: SPINNER</td></tr>\n        <tr><td><code>isDisable</code>: true</td><td><code>isEnabled</code>: false</td></tr>\n        <tr><td><code>state</code>: success</td><td>-</td></tr>\n        <tr><td>-</td><td><code>contentDescription</code>: String</td></tr>", "rb_foot": "Regular is 44 high. Small is 36 high with a 44 tap area. Loading shows a 24 spinner and a gap before the label.", "bg_log": "<tr class=\"chg\"><td><span class=\"chip upcoming\">Upcoming</span></td><td>Enhancement</td><td>New UI on Android: the buttons of the group take the new corner radius.</td><td>Carnival Gurus</td><td><a href=\"#pbi-2491630\">View changes</a></td></tr><tr class=\"chg\"><td><span class=\"chip upcoming\">Upcoming</span></td><td>Enhancement</td><td>New UI on iOS: the buttons of the group take the new corner radius.</td><td>Carnival Gurus</td><td><a href=\"#pbi-2491629\">View changes</a></td></tr>", "fb_log": "<tr class=\"chg\"><td><span class=\"chip upcoming\">Upcoming</span></td><td>Enhancement</td><td>New UI on Android: the buttons of the bar take the new corner radius.</td><td>Carnival Gurus</td><td><a href=\"#pbi-2498934\">View changes</a></td></tr><tr class=\"chg\"><td><span class=\"chip upcoming\">Upcoming</span></td><td>Enhancement</td><td>New UI on iOS: the buttons of the bar take the new corner radius.</td><td>Carnival Gurus</td><td><a href=\"#pbi-2498912\">View changes</a></td></tr>", "bg_beh": "<tr><td class=\"kind\">Order</td><td>The order of the buttons in the list is the visual order: top to bottom when stacked, left to right when side by side.</td></tr><tr><td class=\"kind\">Side by side</td><td>Shows the first two buttons of the list. Equal gives both buttons the same width.</td></tr><tr><td class=\"kind\">Side by side partial</td><td>The first button hugs its label, with a 112 minimum. The second button fills the rest.</td></tr><tr><td class=\"kind\">Long labels</td><td>Labels never truncate. On Android, a partial group switches to stacked when a label wraps.</td></tr>", "fb_beh": "<tr><td class=\"kind\">Position</td><td>Stays pinned to the bottom of the screen.</td></tr><tr><td class=\"kind\">Disabled primary</td><td>The primary button can stay disabled until a condition is met, such as the checkbox being checked.</td></tr><tr><td class=\"kind\">Top divider</td><td>A 1 divider separates the bar from the content. iOS can hide it.</td></tr><tr><td class=\"kind\">Animation</td><td>The bar can slide in when it appears.</td></tr>", "bg_props": "<tr><td><code>buttons</code>: [SUIButtonConfiguration]</td><td><code>buttonList</code>: List&lt;Button&gt;</td></tr><tr><td><code>buttons[]</code>: label, variation, type, state, isDisable, contentDescription</td><td><code>buttonList[]</code>: label, buttonVariant, buttonType, buttonState, isDisable, contentDescription</td></tr><tr><td><code>layoutType</code>: stacked, sideBySideEqual, sideBySidePartial</td><td><code>buttonGroupType</code>: STACKED, SIDE_BY_SIDE_EQUAL, SIDE_BY_SIDE_PARTIAL</td></tr><tr><td><code>partialSingleSize</code>: shorter, longer</td><td>-</td></tr><tr><td><code>partialSingleAlignment</code>: leading, trailing</td><td>-</td></tr>", "fb_props": "<tr><td><code>primaryButton</code>: label, state, action</td><td><code>primaryButtonText</code>: String</td></tr><tr><td><code>secondaryButton</code>: label, action</td><td><code>secondaryButtonText</code>: String</td></tr><tr><td><code>infoLabel</code>: String</td><td><code>disclaimer</code>: String</td></tr><tr><td><code>toggleLabel</code>: label, isOn</td><td><code>disclaimer</code>: String</td></tr><tr><td><code>checkboxLabel</code>: label, isOn</td><td><code>checkbox</code>: CheckboxData</td></tr><tr><td><code>checkboxLabelButtonModel</code>: SUIFixedButtonLinkModelV2</td><td><code>linkText</code>: String</td></tr><tr><td>-</td><td><code>type</code>: SINGLE_BUTTON, TWO_BUTTONS, WITH_INFO, BUTTON_WITH_TOGGLE, BUTTON_WITH_CHECKBOX</td></tr><tr><td><code>isDisabled</code>: Bool</td><td>-</td></tr><tr><td><code>isSecondaryButtonDisabled</code>: Bool</td><td>-</td></tr><tr><td><code>shouldShowTopDivider</code>: ShowMode</td><td>-</td></tr><tr><td><code>shouldAnimate</code>: Bool</td><td><code>isAnimationEnabled</code>: Boolean</td></tr>"};
+const GEN="Button label";
 const figName=t=>(ROWS.find(r=>r[1]===t.variation)||[t.variation])[0]+" \u00b7 "+(t.type==="small"?"Small":"Regular")+" \u00b7 "+(t.isDisable?"Disabled":t.state==="loading"?"Loading":t.state==="success"?"Success":"Enabled");
 const say=(el,text,msg)=>{const bad=()=>{el.textContent="Copy is blocked here. Select the text instead."};
   try{navigator.clipboard.writeText(text).then(()=>{el.textContent=msg;setTimeout(()=>el.textContent="",1600)},bad)}catch(e){bad()}};
 const PF={iOS:'<span class="pf"><span class="dv mi" aria-hidden="true">apple</span>iOS</span>',Android:'<span class="pf"><span class="dv mi" aria-hidden="true">android</span>Android</span>'};
-const ucHost=$("useCases");
-ucHost.innerHTML=USECASES.map((u,i)=>`<article class="uc${u.up?" upc":""}"><header><div class="uct">${figName(full(u))}${u.up?", New UI":""}</div><span class="chip ${u.up?"upcoming":"incode"}">${u.up?"Upcoming":"Available"}</span></header>
-<div class="ucp">${u.up?(DEF.platform==="iOS"?PF.iOS:PF.Android):PF.iOS+PF.Android}</div>
-<div class="ucst${u.variation==="optionalWhite"?" dk":""}"${u.up?"":' style="--corner-radius-full:4px;--btn-pv:var(--space-s)"'}></div>
+const CURRENT="--corner-radius-full:4px;--btn-pv:var(--space-s)"; /* the Available look: values before the New UI */
+
+/* Inspector for components made of other components. The canvas shows one variation per cell; the panel lists the
+   values of the composition and, in a box, what changes in the nested component. */
+function mountComposite(host,doc,modern){
+  const st={sel:null},G=doc.grid;
+  host.innerHTML=`<div class="play"><div class="stage ins"><div class="cv cvc"><div class="cgrid" style="grid-template-columns:repeat(auto-fill,${doc.w}px)${modern?"":";"+CURRENT}">${G.items.map(it=>`<div class="ccell"><span class="ch">${it.title}</span><div class="mnt"></div></div>`).join("")}</div><div class="ov"></div></div></div>
+<aside class="insp"><section><div><div class="lname"></div><div class="ltype"></div></div><div class="nchg" hidden></div></section><section class="props"></section></aside></div><div class="said" role="status" style="padding:0 20px"></div>`;
+  const q=x=>host.querySelector(x),cv=q(".cv"),ov=q(".ov"),said=q(".said"),mnts=[...host.querySelectorAll(".mnt")];
+  mnts.forEach((m,i)=>window.HubKit.mount(m,doc.kit).render(doc.toProps(G.items[i].state)));
+  let hover=null,hk=null;
+  const box=e=>{const r=e.getBoundingClientRect(),b=cv.getBoundingClientRect();return{x:r.left-b.left,y:r.top-b.top,w:r.width,h:r.height}};
+  const add=(c,x,y,w,h,txt)=>{const d=document.createElement("div");d.className=c;d.style.left=x+"px";d.style.top=y+"px";if(w!=null){d.style.width=w+"px";d.style.height=h+"px"}if(txt!=null)d.textContent=txt;ov.append(d)};
+  const btns=i=>[...mnts[i].querySelectorAll("button")].filter(b=>b.style.height); /* the Regular Buttons of the variation */
+  function overlay(){
+    ov.textContent="";if(!cv.clientWidth)return;
+    if(hover!=null&&hover!==st.sel){const r=box(mnts[hover]);add("hov",r.x,r.y,r.w,r.h)}
+    if(st.sel!=null){const b=box(mnts[st.sel]);add("sel",b.x,b.y,b.w,b.h);add("bdg",b.x+b.w/2,b.y+b.h+12,null,null,"Fill \u00d7 "+Math.round(b.h))}
+    if(!hk)return;
+    (st.sel!=null?[st.sel]:mnts.map((m,i)=>i)).forEach(i=>{const bs=btns(i).map(box);
+      if(hk==="rad"||hk==="btn")bs.forEach(b=>add("hl ol",b.x-4,b.y-4,b.w+8,b.h+8));
+      else if(hk==="gap")for(let a=0;a<bs.length-1;a++){const p=bs[a],n=bs[a+1];
+        if(n.x>=p.x+p.w-1)add("hl",p.x+p.w,Math.min(p.y,n.y),n.x-p.x-p.w,Math.max(p.h,n.h));
+        else if(n.y>=p.y+p.h-1)add("hl",p.x,p.y+p.h,p.w,n.y-p.y-p.h)}
+      else if(hk==="pad")[...mnts[i].querySelectorAll("div")].filter(d=>d.style.padding&&!d.closest("button")).forEach(d=>{const b=box(d),cs=getComputedStyle(d),t=parseFloat(cs.paddingTop),r=parseFloat(cs.paddingRight),bt=parseFloat(cs.paddingBottom),l=parseFloat(cs.paddingLeft);
+        if(t>1)add("hl",b.x,b.y,b.w,t);if(bt>1)add("hl",b.x,b.y+b.h-bt,b.w,bt);if(l>1)add("hl",b.x,b.y,l,b.h);if(r>1)add("hl",b.x+b.w-r,b.y,r,b.h)})});
+  }
+  function panel(){
+    const it=st.sel!=null?G.items[st.sel]:null,rows=doc.rows(it&&it.state,modern);
+    q(".lname").textContent=doc.kit;q(".ltype").textContent=it?"Component, "+it.title:"Component, all variations";
+    q(".props").innerHTML=rows.map(r=>r.box?`<div class="vbox" data-hl="btn"><div class="vt">${r.box}</div>`:r.end?"</div>":r.h?`<h3>${r.h}</h3>`:`<button type="button" class="prow${r.chg?" chg":""}" data-hl="${r.hl||""}" data-copy="${r.val}"><span class="k">${r.k}</span><span class="v">${r.was?`<span class="was">${r.was}</span><span class="arr" aria-label="becomes">\u2192</span>`:""}${r.val}${r.note?`<i>${r.note}</i>`:""}</span></button>`).join("");
+    const nc=rows.filter(r=>r.chg).length,ne=q(".nchg");ne.hidden=!modern;ne.textContent=nc?nc+(nc===1?" change":" changes")+" in this PBI":"No changes here in this PBI";ne.classList.toggle("none",!nc);
+  }
+  const pick=e=>{for(let i=0;i<mnts.length;i++){const r=mnts[i].getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return i}return null};
+  const setHk=k=>{if(k!==hk){hk=k;overlay()}};
+  ov.addEventListener("mousemove",e=>{const t=pick(e);if(t!==hover){hover=t;overlay()}});
+  ov.addEventListener("mouseleave",()=>{hover=null;overlay()});
+  ov.addEventListener("click",e=>{st.sel=pick(e);panel();overlay()});
+  host.addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(c)say(said,c.dataset.copy,"Copied "+c.dataset.copy)});
+  host.addEventListener("mouseover",e=>{const r=e.target.closest(".prow"),v=e.target.closest(".vbox");setHk(r&&r.dataset.hl?r.dataset.hl:v?v.dataset.hl:null)});
+  host.addEventListener("mouseleave",()=>setHk(null));
+  const refresh=()=>{overlay();panel()};
+  return {st,refresh};
+}
+/* the nested Regular Button: the only thing the New UI PBIs change in the composite components */
+const nested=modern=>[{box:"Regular Button"},modern?{k:"Corner radius",val:"RadiusFull",chg:true,was:"4",hl:"rad"}:{k:"Corner radius",val:"4",hl:"rad"},{end:1}];
+const bgButtons=s=>[s.first,s.second,"tertiary"].slice(0,+s.buttons);
+const BGT={stacked:"STACKED",sideBySideEqual:"SIDE_BY_SIDE_EQUAL",sideBySidePartial:"SIDE_BY_SIDE_PARTIAL"};
+const bg=(title,layoutType,first,second,buttons)=>({title,state:{layoutType,buttons:String(buttons||2),first,second}});
+const fb=(title,o)=>({title,state:Object.assign({content:"none",secondary:true,link:false,isDisabled:false,stacked:false},o)});
+const BG_UC=[bg("Stacked \u00b7 Primary + Secondary","stacked","primary","secondary"),bg("Stacked \u00b7 Primary + Tertiary","stacked","primary","tertiary"),bg("Stacked \u00b7 Secondaries","stacked","secondary","secondary"),bg("Side by side \u00b7 Secondary + Primary","sideBySideEqual","secondary","primary"),bg("Side by side \u00b7 Secondaries","sideBySideEqual","secondary","secondary"),bg("Partial \u00b7 Tertiary + Primary","sideBySidePartial","tertiary","primary"),bg("Partial \u00b7 Tertiary + Secondary","sideBySidePartial","tertiary","secondary")];
+const FB_UC=[fb("Single Button",{secondary:false}),fb("Two Buttons",{}),fb("With Info",{content:"info"}),fb("With Toggle",{content:"toggle"}),fb("With Checkbox",{content:"checkbox"}),fb("With Checkbox and Link",{content:"checkbox",link:true}),fb("Stacked",{stacked:true})];
+const RB_UC=USECASES.filter(u=>!u.up).map(u=>({title:figName(full(u)),state:full(u)}));
+
+/* The docs of this example. Everything on the page is drawn from the record of the component in view. */
+const DOCS={
+ "regular-button":{id:"regular-button",name:"Regular Button",kit:"RegularButton",ios:"SUIButtonV2",android:"CclRegularButton",
+  desc:"Regular Buttons trigger a single action, such as confirming, continuing or opening a flow",
+  sum:["Triggers a single action, such as confirming, continuing or opening a flow","Grows with its label and can fill the width of its container. The label never truncates","Can be disabled when the action is not available, and can show a loading spinner while the action runs"],
+  defaults:full({}),controls:[{k:"variation",o:VARIATIONS},{k:"type",o:["regular","small"]},{k:"state",o:["normal","loading","success"]},{k:"label",t:"text"},{k:"isDisable",t:"check"}],
+  toProps:s=>Object.assign({},s,{label:s.label||GEN}),dark:s=>s.variation==="optionalWhite",
+  code:(s,plat)=>codeFor(Object.assign({},s,{label:s.label||GEN}),plat),
+  behHtml:D.rb_beh,logHtml:D.rb_log,propsHtml:D.rb_props,propsFoot:D.rb_foot,usecases:RB_UC,pbis:[2491574,2491615],
+  pbiSum:"Corner radius and spacing move to variables: the button becomes a capsule, and its horizontal padding and gap read the spacing scale. The vertical padding is removed, so the height comes only from the size.",
+  inspector:(host,modern)=>mountInspector(host,modern,false)},
+ "button-group":{id:"button-group",name:"Button Group",kit:"ButtonGroup",ios:"SUIButtonGroupView",android:"CclButtonGroup",w:343,ucmin:410,
+  desc:"Button Groups lay out two or three Regular Buttons together, stacked or side by side",
+  sum:["Lays out two or three Regular Buttons as one block","Three layouts: stacked, side by side with equal widths, and side by side partial","Used in the buttons area of Item Card and in the footer of sheets and modals"],
+  defaults:bg("","sideBySidePartial","tertiary","primary").state,
+  controls:[{k:"layoutType",o:["stacked","sideBySideEqual","sideBySidePartial"]},{k:"buttons",o:["2","3"]},{k:"first",l:"buttons[0]",o:["primary","secondary","tertiary","optionalGray"]},{k:"second",l:"buttons[1]",o:["primary","secondary","tertiary","optionalGray"]}],
+  toProps:s=>({layoutType:s.layoutType,buttons:bgButtons(s).map(v=>({label:GEN,variation:v}))}),
+  code:(s,plat)=>(plat==="iOS"?["// iOS: SUIButtonGroupView","layoutType: "+s.layoutType,...bgButtons(s).map((v,i)=>`buttons[${i}]: label "${GEN}", variation ${v}`)]
+    :["// Android: CclButtonGroup (ButtonGroupData)","buttonGroupType: "+BGT[s.layoutType],...bgButtons(s).map((v,i)=>`buttonList[${i}]: label "${GEN}", buttonVariant ${v==="optionalGray"?"OPTIONAL_1":v.toUpperCase()}`)]).join("\n"),
+  behHtml:D.bg_beh,logHtml:D.bg_log,propsHtml:D.bg_props,propsFoot:"The gap between the buttons is 8 in every layout. Side by side shows only the first two buttons of the list.",
+  usecases:BG_UC,pbis:[2491629,2491630],grid:{cols:2,items:BG_UC},
+  pbiSum:"The buttons of the group take the new corner radius and become capsules. The layout, the spacing and the behavior of the group do not change.",
+  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Gap",val:"8",hl:"gap"}];
+    if(s&&s.layoutType==="sideBySidePartial")r.push({h:"Buttons"},{k:"First",val:"Hug",note:"min 112"},{k:"Second",val:"Fill"});
+    if(s&&s.layoutType==="sideBySideEqual")r.push({h:"Buttons"},{k:"Each",val:"Fill",note:"equal widths"});
+    if(s&&s.layoutType==="stacked")r.push({h:"Buttons"},{k:"Each",val:"Fill"});
+    return r.concat(nested(modern))},
+  inspector:(host,modern)=>mountComposite(host,DOCS["button-group"],modern)},
+ "fixed-buttons":{id:"fixed-buttons",name:"Fixed Buttons",kit:"FixedButtons",ios:"SUIFixedButtonViewV2",android:"CclFixedButtons",w:375,ucmin:440,
+  desc:"Fixed Buttons are the action bar pinned to the bottom of a screen",
+  sum:["Holds the primary action of the screen, with an optional secondary action on its left","Can show an info line, a toggle or a checkbox above the buttons","Used in the footer of detail and checkout screens"],
+  defaults:fb("",{}).state,
+  controls:[{k:"content",o:["none","info","toggle","checkbox"]},{k:"secondary",l:"secondaryButton",t:"check"},{k:"link",l:"checkbox link",t:"check"},{k:"isDisabled",t:"check"},{k:"stacked",t:"check"}],
+  toProps:s=>({primaryButton:{label:GEN},secondaryButton:s.secondary||s.stacked?{label:GEN}:undefined,infoLabel:s.content==="info"?"Info label":undefined,toggleLabel:s.content==="toggle"?{label:"Toggle label",isOn:false}:undefined,
+    checkboxLabel:s.content==="checkbox"?{label:"Checkbox label",isOn:false}:undefined,checkboxLabelButtonModel:s.content==="checkbox"&&s.link?{label:"Text link"}:undefined,isDisabled:!!s.isDisabled,stacked:!!s.stacked}),
+  code:(s,plat)=>{const two=s.secondary||s.stacked,L=[];
+    if(plat==="iOS"){L.push("// iOS: SUIFixedButtonViewV2",`primaryButton: label "${GEN}"`);if(two)L.push(`secondaryButton: label "${GEN}"`);
+      if(s.content==="info")L.push('infoLabel: "Info label"');if(s.content==="toggle")L.push('toggleLabel: label "Toggle label", isOn false');
+      if(s.content==="checkbox"){L.push('checkboxLabel: label "Checkbox label", isOn false');if(s.link)L.push('checkboxLabelButtonModel: label "Text link"')}
+      L.push("isDisabled: "+!!s.isDisabled)}
+    else{L.push("// Android: CclFixedButtons (FixedButtonsData)","type: "+(s.content==="info"?"WITH_INFO":s.content==="toggle"?"BUTTON_WITH_TOGGLE":s.content==="checkbox"?"BUTTON_WITH_CHECKBOX":two?"TWO_BUTTONS":"SINGLE_BUTTON"),`primaryButtonText: "${GEN}"`);
+      if(two)L.push(`secondaryButtonText: "${GEN}"`);if(s.content==="info")L.push('disclaimer: "Info label"');if(s.content==="toggle")L.push('disclaimer: "Toggle label"');
+      if(s.content==="checkbox"){L.push('checkbox: label "Checkbox label"');if(s.link)L.push('linkText: "Text link"')}
+      if(s.isDisabled)L.push("// isDisabled: no Android equivalent verified")}
+    if(s.stacked)L.push("// stacked: a layout of the Figma component, not a code property");return L.join("\n")},
+  behHtml:D.fb_beh,logHtml:D.fb_log,propsHtml:D.fb_props,propsFoot:"On iOS the layout comes from which of infoLabel, toggleLabel or checkboxLabel is set. On Android it comes from type.",
+  usecases:FB_UC,pbis:[2498912,2498934],grid:{cols:2,items:FB_UC},
+  pbiSum:"The buttons of the bar take the new corner radius and become capsules. The padding, the spacing and the behavior of the bar do not change.",
+  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Top border",val:"1",note:"BorderDefault"},{h:"Padding"},{k:"All sides",val:"16",hl:"pad"}];
+    if(!s||s.secondary||s.stacked)r.push({h:"Buttons"},{k:"Gap",val:"8",hl:"gap"});
+    if(s&&(s.content==="info"||s.content==="checkbox"))r.push({h:"Content above"},{k:"Gap to divider",val:"16"},{k:"Divider",val:"1",note:"BorderDefault"});
+    if(s&&s.content==="toggle")r.push({h:"Content above"},{k:"Text row",val:"20",note:"top and bottom"},{k:"Divider",val:"1",note:"BorderDefault"});
+    return r.concat(nested(modern))},
+  inspector:(host,modern)=>mountComposite(host,DOCS["fixed-buttons"],modern)}
+};
+let DOC=null,insA,insB,play,ps={},UC=[],pplat="iOS";
+
+/* Interact: the same component, live, with its properties open */
+function renderCtl(){$("playCtl").innerHTML="<h3>Component properties</h3>"+DOC.controls.map(c=>c.t==="check"?`<label class="chk" for="p-${c.k}"><input type="checkbox" id="p-${c.k}">${c.l||c.k}</label>`:c.t==="text"?`<label for="p-${c.k}">${c.l||c.k}<input id="p-${c.k}" maxlength="24"></label>`:`<label for="p-${c.k}">${c.l||c.k}<select id="p-${c.k}">${c.o.map(o=>`<option>${o}</option>`).join("")}</select></label>`).join("")}
+function syncPlay(){play.render(DOC.toProps(ps));$("playStage").classList.toggle("ow",!!(DOC.dark&&DOC.dark(ps)));
+  DOC.controls.forEach(c=>{const e=$("p-"+c.k);if(c.t==="check")e.checked=!!ps[c.k];else if(e.value!==String(ps[c.k]))e.value=ps[c.k]});renderCode()}
+$("playCtl").addEventListener("input",e=>{const k=(e.target.id||"").slice(2),c=DOC.controls.find(x=>x.k===k);if(!c)return;ps[k]=c.t==="check"?e.target.checked:e.target.value;syncPlay()});
+const ucHost=$("useCases"),pbiUc=$("pbiUc");
+const ucm=()=>`<div class="ucm"${DOC.w?` style="width:${DOC.w}px"`:""}></div>`;
+function renderUc(){
+  const upPbi=PBIS[DOC.pbis[0]];UC=DOC.usecases.concat([Object.assign({},DOC.usecases[0],{up:true})]);
+  ucHost.style.setProperty("--ucmin",(DOC.ucmin||300)+"px");pbiUc.style.setProperty("--ucmin",(DOC.ucmin||300)+"px");
+  ucHost.innerHTML=UC.map((u,i)=>`<article class="uc${u.up?" upc":""}"><header><div class="uct">${u.title}${u.up?", New UI":""}</div><span class="chip ${u.up?"upcoming":"incode"}">${u.up?"Upcoming":"Available"}</span></header>
+<div class="ucp">${u.up?PF[upPbi.platform]:PF.iOS+PF.Android}</div>
+<div class="ucst${DOC.dark&&DOC.dark(u.state)?" dk":""}"${u.up?"":` style="${CURRENT}"`}>${ucm()}</div>
 <div class="cb"><pre class="code"></pre><div class="cbt"><span class="said" role="status"></span><button type="button" class="cpi" data-uc-copy="${i}" aria-label="Copy code" title="Copy code"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div></div>
-<div class="acts">${u.up?`<a class="copy" href="#pbi-${DEF.pbi}">See PBI ${DEF.pbi}</a>`:`<button type="button" class="copy" data-uc-open="${i}">Open in Interact</button>`}</div></article>`).join("");
-[...ucHost.querySelectorAll(".ucst")].forEach((m,i)=>window.HubKit.mount(m).render(full(USECASES[i])));
+<div class="acts">${u.up?`<a class="copy" href="#pbi-${upPbi.pbi}">See PBI ${upPbi.pbi}</a>`:`<button type="button" class="copy" data-uc-open="${i}">Open in Interact</button>`}</div></article>`).join("");
+  [...ucHost.querySelectorAll(".ucm")].forEach((m,i)=>window.HubKit.mount(m,DOC.kit).render(DOC.toProps(UC[i].state)));
+  /* use cases of the doc, rendered with the change of the PBI */
+  pbiUc.innerHTML=DOC.usecases.map(u=>`<article class="uc upc"><header><div class="uct">${u.title}</div><span class="chip upcoming">Upcoming</span></header><div class="ucp pbiplat"></div><div class="ucst${DOC.dark&&DOC.dark(u.state)?" dk":""}">${ucm()}</div></article>`).join("");
+  [...pbiUc.querySelectorAll(".ucm")].forEach((m,i)=>window.HubKit.mount(m,DOC.kit).render(DOC.toProps(DOC.usecases[i].state)));
+}
 function renderCode(){
-  setCode($("playPre"),codeFor(Object.assign({},ps,{label:ps.label||"Button label"}),pplat));
+  setCode($("playPre"),DOC.code(ps,pplat));
   document.querySelectorAll("[data-pplat]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pplat===pplat)));
-  [...ucHost.querySelectorAll("pre")].forEach((p,i)=>setCode(p,codeFor(full(USECASES[i]),USECASES[i].up?DEF.platform:pplat)));
+  [...ucHost.querySelectorAll("pre")].forEach((p,i)=>setCode(p,DOC.code(UC[i].state,UC[i].up?PBIS[DOC.pbis[0]].platform:pplat)));
 }
 document.querySelectorAll("[data-pplat]").forEach(x=>x.addEventListener("click",()=>{pplat=x.dataset.pplat;renderCode()}));
 $("playCopy").addEventListener("click",()=>say($("playSaid"),$("playPre").textContent,"Copied"));
 ucHost.addEventListener("click",e=>{const c=e.target.closest("[data-uc-copy]"),o=e.target.closest("[data-uc-open]");
   if(c){const row=c.closest(".uc");say(row.querySelector(".said"),row.querySelector("pre").textContent,"Copied")}
-  else if(o){Object.assign(ps,full(USECASES[+o.dataset.ucOpen]));syncPlay();setTab("overview");$("playStage").scrollIntoView({block:"center"})}});
-["variation","type","state","label"].forEach(k=>$("p-"+k).addEventListener("input",e=>{ps[k]=e.target.value;syncPlay()}));
-$("p-isDisable").addEventListener("change",e=>{ps.isDisable=e.target.checked;syncPlay()});
+  else if(o){ps=Object.assign({},DOC.defaults,UC[+o.dataset.ucOpen].state);syncPlay();setTab("overview");$("playStage").scrollIntoView({block:"center"})}});
+/* draws the whole page for one component */
+function setDoc(id){
+  const d=DOCS[id]||DOCS["regular-button"];if(d===DOC)return;DOC=d;
+  $("docName").textContent=d.name;$("docDesc").textContent=d.desc;
+  document.querySelectorAll(".rail li[data-doc]").forEach(li=>li.classList.toggle("on",li.dataset.doc===d.id));
+  $("docSum").innerHTML=d.sum.map(x=>`<li>${x}</li>`).join("");
+  $("docBeh").innerHTML=d.behHtml;$("docLog").innerHTML=d.logHtml;$("propHead").innerHTML=`<th>iOS: ${d.ios}</th><th>Android: ${d.android}</th>`;$("docProps").innerHTML=d.propsHtml;$("propFoot").textContent=d.propsFoot;
+  $("pbiSel").innerHTML=d.pbis.map(i=>`<option value="${i}">${i}</option>`).join("");$("pbiSum").textContent=d.pbiSum;
+  if(PBI.doc!==d.id)PBI=PBIS[d.pbis[0]];
+  ps=Object.assign({},d.defaults);renderCtl();
+  $("playStage").innerHTML=`<div id="playMnt" style="${CURRENT}${d.w?";width:"+d.w+"px;max-width:100%":""}"></div>`;play=window.HubKit.mount($("playMnt"),d.kit);
+  insA=d.inspector($("inspA"),false);insB=d.inspector($("inspB"),true);
+  renderUc();syncPlay();
+}
 
-const ui={theme:"hub",size:"mobile"},uiB={theme:PBI.theme,size:PBI.size};
+const ui={theme:"hub",size:"mobile"},uiB={theme:"hub",size:"mobile"};
 const cur=()=>view==="pbi"?uiB:ui;
 function applyUi(){
-  /* each view keeps its own choice; the PBI view starts from what its record sets */
+  /* each view keeps its own choice of theme and size */
   const set=(x,theme,size)=>{if(theme==="casino")x.dataset.theme="casino";else delete x.dataset.theme;if(size==="kiosk")x.dataset.size="kiosk";else delete x.dataset.size};
   [$("playStage"),$("inspA").querySelector(".stage"),...document.querySelectorAll("#allView .ucst")].forEach(x=>set(x,ui.theme,ui.size));[$("inspB").querySelector(".stage"),...document.querySelectorAll("#pbiView .ucst")].forEach(x=>set(x,uiB.theme,uiB.size));
   document.querySelectorAll("[data-theme-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.themeSet===cur().theme)));
@@ -597,10 +707,6 @@ function fillPbi(){
   document.querySelectorAll(".pbiplat").forEach(x=>x.innerHTML=PF[PBI.platform]);
   $("pbiSel").value=String(PBI.pbi);
 }
-/* use cases of the doc, rendered with the change of the PBI */
-const pbiUc=$("pbiUc"),UCP=USECASES.filter(u=>!u.up);
-pbiUc.innerHTML=UCP.map(u=>`<article class="uc upc"><header><div class="uct">${figName(full(u))}</div><span class="chip upcoming">Upcoming</span></header><div class="ucp pbiplat"></div><div class="ucst${u.variation==="optionalWhite"?" dk":""}"></div></article>`).join("");
-[...pbiUc.querySelectorAll(".ucst")].forEach((m,i)=>window.HubKit.mount(m).render(full(UCP[i])));
 /* appearance of the doc: Device follows the system, Light and Dark are kept in this browser */
 let mode="auto";try{mode=localStorage.getItem("hubds-mode")||"auto"}catch(e){}
 const mq=matchMedia("(prefers-color-scheme: dark)");
@@ -611,38 +717,36 @@ let railHidden=false;
 function setRail(h){railHidden=!!h;document.querySelector(".shell").classList.toggle("norail",railHidden);const b=$("railTog");b.setAttribute("aria-expanded",String(!railHidden));b.querySelector("span").textContent=railHidden?"Show menu":"Hide menu";insA.refresh();insB.refresh()}
 $("railTog").addEventListener("click",()=>setRail(!railHidden));
 let tab="overview";const TABS=["overview","specs","usecases"];
-function setTab(t,go){tab=TABS.includes(t)?t:"overview";
+function setTab(t){tab=TABS.includes(t)?t:"overview";
   document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===tab)));
-  document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab);insA.refresh();
-  if(go){const e=$(go);if(e)e.scrollIntoView({block:"start"})}}
+  document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab);insA.refresh()}
 document.querySelector(".tabs").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t)setTab(t.dataset.tab)});
-$("allView").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)$(g.dataset.go).scrollIntoView({block:"start"})});
 let view="all";
 function route(){
-  /* deep link: #pbi-<number>, then optional -casino and -kiosk. Without them the view opens in HUB App, Mobile */
-  const m=/^#pbi-(\d+)(-casino)?(-kiosk)?$/.exec(location.hash),pbi=!!(m&&PBIS[m[1]]);
-  if(pbi){PBI=PBIS[m[1]];uiB.theme=m[2]?"casino":"hub";uiB.size=m[3]&&PBI.platform!=="Android"?"kiosk":"mobile"}fillPbi();
+  /* links: #<component> opens its doc; #pbi-<number> opens the PBI view of its component, with optional -casino and -kiosk */
+  const h=location.hash.slice(1),m=/^pbi-(\d+)(-casino)?(-kiosk)?$/.exec(h),pbi=!!(m&&PBIS[m[1]]);
+  if(pbi){PBI=PBIS[m[1]];setDoc(PBI.doc);uiB.theme=m[2]?"casino":"hub";uiB.size=m[3]&&PBI.platform!=="Android"?"kiosk":"mobile"}
+  else setDoc(DOCS[h]?h:DOC?DOC.id:"regular-button");
+  fillPbi();
   /* Kiosk is iOS only, so an Android PBI has no Size choice */
   $("sizeTog").hidden=pbi&&PBI.platform==="Android";
   $("allView").style.display=pbi?"none":"flex";
   $("pbiView").hidden=!pbi;$("pbiView").style.display=pbi?"flex":"none";
   $("viewAll").setAttribute("aria-pressed",String(!pbi));$("viewPbi").setAttribute("aria-pressed",String(pbi));
-  document.querySelectorAll(".pbisel,.switch .link").forEach(x=>x.hidden=!pbi);view=pbi?"pbi":"all";applyUi();
+  document.querySelectorAll(".pbisel").forEach(x=>x.hidden=!pbi);view=pbi?"pbi":"all";applyUi();
 }
-$("viewAll").addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);route()});
+$("viewAll").addEventListener("click",()=>{location.hash=DOC.id});
 $("viewPbi").addEventListener("click",()=>{location.hash=pbiHash($("pbiSel").value)});
 $("pbiSel").addEventListener("change",e=>{location.hash=pbiHash(e.target.value)});
-addEventListener("hashchange",route);
+addEventListener("hashchange",()=>{const was=DOC;route();if(was!==DOC)scrollTo(0,0)});
 addEventListener("resize",()=>{insA.refresh();insB.refresh()});
 
 function start(d){
-  d=d||{};[["a",insA],["b",insB]].forEach(([k,i])=>{const o=d[k];if(o&&o.plat){i.st.plat=o.plat;if(o.sel===null||(o.sel&&ITEMS[o.sel.i]))i.st.sel=o.sel}});
-  if(d.p&&VARIATIONS.includes(d.p.variation))Object.assign(ps,d.p);
-  if(d.ui&&d.ui.theme){ui.theme=d.ui.theme==="casino"?"casino":"hub";ui.size=d.ui.size==="kiosk"?"kiosk":"mobile"}
-  syncPlay();route();applyUi();setTab(d.tab);setRail(d.rail);document.querySelectorAll("#pbiView pre.code").forEach(x=>{if(!x.closest(".codebar"))setCode(x,x.textContent)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{insA.refresh();insB.refresh()});
+  d=d||{};if(d.ui&&d.ui.theme){ui.theme=d.ui.theme==="casino"?"casino":"hub";ui.size=d.ui.size==="kiosk"?"kiosk":"mobile"}
+  route();setTab(d.tab);setRail(d.rail);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{insA.refresh();insB.refresh()});
 }
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>({a:insA.st,b:insB.st,p:ps,ui,tab,rail:railHidden}));
+if(hot&&hot.snapshot)hot.snapshot(()=>({ui,tab,rail:railHidden}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 </script>
 </body>
