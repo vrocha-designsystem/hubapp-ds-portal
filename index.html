@@ -58,7 +58,7 @@ main{padding:32px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;g
 .pbsum{margin:0;max-width:75ch;color:var(--doc-content-alternate);font-size:16px}
 a.devops,.relbtns a{text-decoration:none}
 .pbacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.pbacts .copy{align-self:center;padding:8px 16px;font-size:14px}
+.pbacts .copy{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-size:14px}
 .relbtns{display:flex;flex-wrap:wrap;gap:8px}
 #pbiView td.kind{width:170px;font-weight:700}
 @media (max-width:760px){.shell{grid-template-columns:1fr}.rail{display:none}.railtog{display:none}}
@@ -368,7 +368,7 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
   <section class="pbihead">
     <div class="pbt">
       <div class="pbn"><h2 id="pbiTitle"></h2><span class="chip" id="pbiNum"></span></div>
-      <div class="pbacts"><span class="said" id="copSaid" role="status"></span><button type="button" class="copy" id="copCopilot">Copy for Copilot</button><a class="copy devops" id="goAdo" target="_blank" rel="noopener">Go to DevOps<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></div>
+      <div class="pbacts"><span class="said" id="copSaid" role="status"></span><button type="button" class="copy" id="copCopilot"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copy for Copilot</button><a class="copy devops" id="goAdo" target="_blank" rel="noopener">Go to DevOps<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></div>
     </div>
     <p class="pbsum" id="pbiSum"></p>
     <div class="meta" id="pbiMeta"></div>
