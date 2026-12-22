@@ -613,7 +613,7 @@ const rbPbi=plat=>plat==="iOS"?2491574:2491615;
 const NEST_IC='<svg class="nic" viewBox="0 0 16 16" role="img" aria-label="Nested component"><path d="M8 1.8 14.2 8 8 14.2 1.8 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const RB_LINK='<a href="#regular-button">Regular Button</a>';
 /* a button dependency is shown as a link to its component: its props are never repeated in the parent */
-const nested=modern=>[{box:NEST_IC+`<span class="nbody"><span>${RB_LINK}</span>`+(modern?`<span class="nsub">Updated in <a href="#pbi-${rbPbi(PBI.platform)}">PBI ${rbPbi(PBI.platform)}</a></span>`:"")+"</span>",nest:1},{end:1}];
+const nested=modern=>[{h:"Nested components"},{box:NEST_IC+`<span class="nbody"><span>${RB_LINK}</span>`+(modern?`<span class="nsub">Updated in <a href="#pbi-${rbPbi(PBI.platform)}">PBI ${rbPbi(PBI.platform)}</a></span>`:"")+"</span>",nest:1},{end:1}];
 const bgButtons=s=>[s.first,s.second,"tertiary"].slice(0,+s.buttons);
 const BGT={stacked:"STACKED",sideBySideEqual:"SIDE_BY_SIDE_EQUAL",sideBySidePartial:"SIDE_BY_SIDE_PARTIAL"};
 const bg=(title,layoutType,first,second,buttons)=>({title,state:{layoutType,buttons:String(buttons||2),first,second}});
@@ -684,7 +684,7 @@ const SKB='<tr><td class="kind">Skeleton</td><td>While the content loads, the co
 DOCS["regular-button"].skel={html:`<div class="skrow"><div><span class="ch">Regular</span>${sk("132px",44,80)}</div><div><span class="ch">Small</span>${sk("138px",36,80)}</div></div>`,
  rows:[{h:"Shape"},{k:"Type",val:"Rounded Rectangle"},{k:"Corner radius",val:"80"},{box:"Regular"},{k:"Width",val:"132"},{k:"Height",val:"44"},{end:1},{box:"Small"},{k:"Width",val:"138"},{k:"Height",val:"36"},{end:1}].concat(SKC)};
 DOCS["fixed-buttons"].skel={html:`<div><span class="ch">With Info</span><div class="skfb"><div class="skattr">${sk("16px",16,4)}${sk("92px",16,4)}</div><div class="skdiv"></div>${sk("100%",44,80)}</div></div>`,
- rows:[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Padding",val:"16"},{k:"Gap",val:"16"},{k:"Top border",val:"1",note:"BorderDefault"},{box:"Info icon"},{k:"Size",val:"16 \u00d7 16"},{k:"Corner radius",val:"4"},{k:"Gap to text",val:"8"},{end:1},{box:"Info text"},{k:"Size",val:"92 \u00d7 16"},{k:"Corner radius",val:"4"},{end:1},{box:NEST_IC+"<span>"+RB_LINK+"</span>",nest:1},{end:1}].concat(SKC)};
+ rows:[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Padding",val:"16"},{k:"Gap",val:"16"},{k:"Top border",val:"1",note:"BorderDefault"},{box:"Info icon"},{k:"Size",val:"16 \u00d7 16"},{k:"Corner radius",val:"4"},{k:"Gap to text",val:"8"},{end:1},{box:"Info text"},{k:"Size",val:"92 \u00d7 16"},{k:"Corner radius",val:"4"},{end:1},{h:"Nested components"},{box:NEST_IC+"<span>"+RB_LINK+"</span>",nest:1},{end:1}].concat(SKC)};
 ["regular-button","fixed-buttons"].forEach(k=>DOCS[k].behHtml+=SKB);
 const skRows=rows=>rows.map(r=>r.box?`<div class="vbox"><div class="vt${r.nest?" nest":""}">${r.box}</div>`:r.end?"</div>":r.h?`<h3>${r.h}</h3>`:`<div class="prow"><span class="k">${r.k}</span><span class="v">${r.val}${r.note?`<i>${r.note}</i>`:""}</span></div>`).join("");
 let DOC=null,insA,insB,play,ps={},UC=[],pplat="iOS";
