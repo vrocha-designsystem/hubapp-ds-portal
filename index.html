@@ -241,6 +241,10 @@ a.devops,.relbtns a{text-decoration:none}
 .cgrid .ch{display:block;font-size:12px;line-height:1;color:var(--content-alternate);padding:0 0 10px}
 .ucm{max-width:100%}
 #playCtl label{grid-template-columns:104px minmax(0,1fr)}
+/* every boolean property is a toggle: name on the left, switch on the right */
+#playCtl label.tgl{grid-template-columns:minmax(0,1fr) auto;min-height:36px}
+#playCtl label.tgl input{appearance:none;-webkit-appearance:none;width:40px;height:24px;margin:0;padding:0;border:0;border-radius:9999px;cursor:pointer;background:#9A9A9A radial-gradient(circle at 12px 50%,#FFFFFF 8px,transparent 8.5px)}
+#playCtl label.tgl input:checked{background:var(--doc-surface-primary) radial-gradient(circle at 28px 50%,#FFFFFF 8px,transparent 8.5px)}
 /* skeleton state: shapes with the shimmer of the Skeleton component (ContentShimmerBackground at 16%) */
 .skl{display:block;position:relative;overflow:hidden;flex:none;background:rgba(89,89,89,.16)}
 .skl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-100%);animation:sklsh 1.6s ease-in-out infinite}
@@ -671,7 +675,7 @@ const skRows=rows=>rows.map(r=>r.box?`<div class="vbox"><div class="vt">${r.box}
 let DOC=null,insA,insB,play,ps={},UC=[],pplat="iOS";
 
 /* Interact: the same component, live, with its properties open */
-function renderCtl(){$("playCtl").innerHTML="<h3>Component properties</h3>"+DOC.controls.map(c=>c.t==="check"?`<label class="chk" for="p-${c.k}"><input type="checkbox" id="p-${c.k}">${c.l||c.k}</label>`:c.t==="text"?`<label for="p-${c.k}">${c.l||c.k}<input id="p-${c.k}" maxlength="24"></label>`:`<label for="p-${c.k}">${c.l||c.k}<select id="p-${c.k}">${c.o.map(o=>`<option>${o}</option>`).join("")}</select></label>`).join("")}
+function renderCtl(){$("playCtl").innerHTML="<h3>Component properties</h3>"+DOC.controls.map(c=>c.t==="check"?`<label class="tgl" for="p-${c.k}">${c.l||c.k}<input type="checkbox" role="switch" id="p-${c.k}"></label>`:c.t==="text"?`<label for="p-${c.k}">${c.l||c.k}<input id="p-${c.k}" maxlength="24"></label>`:`<label for="p-${c.k}">${c.l||c.k}<select id="p-${c.k}">${c.o.map(o=>`<option>${o}</option>`).join("")}</select></label>`).join("")}
 function syncPlay(){play.render(DOC.toProps(ps));$("playStage").classList.toggle("ow",!!(DOC.dark&&DOC.dark(ps)));
   DOC.controls.forEach(c=>{const e=$("p-"+c.k);if(c.t==="check")e.checked=!!ps[c.k];else if(e.value!==String(ps[c.k]))e.value=ps[c.k]});renderCode()}
 $("playCtl").addEventListener("input",e=>{const k=(e.target.id||"").slice(2),c=DOC.controls.find(x=>x.k===k);if(!c)return;ps[k]=c.t==="check"?e.target.checked:e.target.value;syncPlay()});
