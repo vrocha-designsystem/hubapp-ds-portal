@@ -40,7 +40,7 @@ html[data-mode="dark"] .pbisel select,html[data-mode="dark"] .insp select{backgr
 .modeset{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
 .modeset .seg.sm{align-self:flex-start}
 .modeset .seg.sm button{padding-left:11px;padding-right:11px}
-.rail .brand{font:700 16px/1.25 var(--font-heading)}
+.rail .brand{font:700 16px/1.25 var(--font-content)}
 .rail .brand span{display:block;font:400 12px/1.5 var(--font-content);color:var(--doc-content-alternate)}
 .rail h2{font:700 12px/1.5 var(--font-content);color:var(--doc-content-alternate);margin-bottom:4px}
 .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -155,6 +155,8 @@ a.devops,.relbtns a{text-decoration:none}
 /* card title with controls on its right: in the PBI view, Theme and Size live in the specs card */
 .cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 20px 16px}
 .cardhead h2{font-size:18px}
+/* Fun Ship is kept for the component name and the PBI name; every other title is Inter bold */
+.card>h2,.cardhead h2{font-family:var(--font-content);font-weight:700}
 #togsB{display:flex}
 .play{display:grid;grid-template-columns:minmax(0,1fr) 288px;border-top:1px solid var(--doc-border-default)}
 #inspA .play,#inspB .play{min-height:500px;grid-template-columns:minmax(0,1fr) 336px}
@@ -221,7 +223,7 @@ a.devops,.relbtns a{text-decoration:none}
 .insp section{padding:16px 20px;border-bottom:1px solid var(--doc-border-default);display:flex;flex-direction:column;gap:8px}
 .insp section:last-child{border-bottom:0}
 .insp h3{font:700 12px/1.5 var(--font-content);color:var(--doc-content-alternate)}
-.insp .lname{font:700 16px/1.25 var(--font-heading)}
+.insp .lname{font:700 16px/1.25 var(--font-content)}
 .insp .ltype{font-size:12px;color:var(--doc-content-alternate)}
 .insp label.chk{display:flex}
 .insp label.chk input{width:auto}
