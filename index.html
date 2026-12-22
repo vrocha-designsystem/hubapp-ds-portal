@@ -80,6 +80,8 @@ a.devops,.relbtns a{text-decoration:none}
 .chip{font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;border:1px solid var(--doc-border-default)}
 .chip.code{font-weight:400}
 .chip.plat{display:inline-flex;align-items:center;gap:4px}
+.pbihead .meta .chip{font-weight:400}
+.pbihead .meta .st{cursor:default}
 .chip.incode{background:var(--st-incode-bg);color:var(--st-incode);border-color:transparent}
 .chip.upcoming{background:var(--st-soon-bg);color:var(--st-soon);border-color:transparent}
 .hero{display:flex;flex-direction:column;gap:20px}
@@ -111,7 +113,7 @@ a.devops,.relbtns a{text-decoration:none}
 .st{display:inline-flex;align-items:center;gap:6px;font:700 12px/16px var(--font-content);padding:4px 12px;border-radius:9999px;border:1px solid transparent;background:none;color:var(--doc-content-alternate);cursor:pointer}
 .st svg{width:12px;height:12px;flex:none;display:block}
 .st.av[aria-pressed="true"]{background:var(--st-incode-bg);color:var(--st-incode)}
-.st.up[aria-pressed="true"]{background:var(--st-soon-bg);color:var(--st-soon);border:1px dashed var(--st-soon-line)}
+.st.up[aria-pressed="true"],.st.up.on{background:var(--st-soon-bg);color:var(--st-soon);border:1px dashed var(--st-soon-line)}
 .seg{display:inline-flex;gap:8px}
 .seg button{font:700 14px/1.5 var(--font-content);min-height:44px;padding:12px 16px;border:1px solid transparent;border-radius:9999px;background:none;color:var(--doc-content-default);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--doc-surface-primary);color:var(--doc-content-inverse)}
@@ -233,10 +235,19 @@ a.devops,.relbtns a{text-decoration:none}
 /* composite components (Button Group, Fixed Buttons): a grid of variations on the spec canvas */
 .cv.cvc{width:100%;min-width:0;align-items:flex-start}
 .cgrid{display:grid;gap:36px 40px;align-items:start;justify-content:center;width:100%}
-#sec-interact .play{grid-template-columns:minmax(0,1fr) 336px}
+#sec-interact .play,#sec-skel .play{grid-template-columns:minmax(0,1fr) 336px}
 .cgrid .ch{display:block;font-size:12px;line-height:1;color:var(--content-alternate);padding:0 0 10px}
 .ucm{max-width:100%}
 #playCtl label{grid-template-columns:104px minmax(0,1fr)}
+/* skeleton state: shapes with the shimmer of the Skeleton component (ContentShimmerBackground at 16%) */
+.skl{display:block;position:relative;overflow:hidden;flex:none;background:rgba(89,89,89,.16)}
+.skl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-100%);animation:sklsh 1.6s ease-in-out infinite}
+@keyframes sklsh{to{transform:translateX(100%)}}
+#skelStage .ch{display:block;font-size:12px;line-height:1;color:var(--content-alternate);padding:0 0 10px}
+.skrow{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end}
+.skfb{box-sizing:border-box;width:375px;max-width:100%;background:var(--surface-default);border-top:1px solid var(--border-default);padding:16px;display:flex;flex-direction:column;gap:16px}
+.skattr{display:flex;align-items:center;gap:8px;height:21px}
+.skdiv{height:1px;background:var(--border-default)}
 .vbox{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--doc-border-default);border-radius:12px}
 .vbox .vt{font:700 14px/1.25 var(--font-content);color:var(--doc-content-default)}
 .prow .k{color:var(--doc-content-alternate)}
@@ -321,6 +332,10 @@ th{font-size:12px;font-weight:700;color:var(--doc-content-alternate)}
     <h2>Specs</h2>
     <div id="inspA"></div>
     <p class="foot">With nothing selected, the panel shows what every variation shares. Click a variation to see its own values. Click a value to copy it.</p>
+  </section>
+  <section class="card" id="sec-skel" hidden>
+    <h2>Skeleton</h2>
+    <div class="play"><div class="stage" id="skelStage"></div><aside class="insp"><section class="props" id="skelProps"></section></aside></div>
   </section>
   <section class="card" id="sec-props">
     <h2>Properties</h2>
@@ -641,6 +656,16 @@ const DOCS={
     return r.concat(nested(modern))},
   inspector:(host,modern)=>mountComposite(host,DOCS["fixed-buttons"],modern)}
 };
+/* Skeleton state, read from the Figma variants (Regular Button: Regular and Small; Fixed Buttons: With Info). Button Group has none. */
+const sk=(w,h,r)=>`<span class="skl" style="width:${w};height:${h}px;border-radius:${r}px"></span>`;
+const SKC=[{h:"Colors"},{k:"Fill",val:"ContentShimmerBackground"},{k:"Fill opacity",val:"16%"},{k:"Shimmer",val:"ContentShimmerForeground"}];
+const SKB='<tr><td class="kind">Skeleton</td><td>While the content loads, the component shows shapes with a shimmer. iOS redacts the real elements filled with placeholder data. Android swaps them for shapes until the content arrives.</td></tr>';
+DOCS["regular-button"].skel={html:`<div class="skrow"><div><span class="ch">Regular</span>${sk("132px",44,80)}</div><div><span class="ch">Small</span>${sk("138px",36,80)}</div></div>`,
+ rows:[{h:"Shape"},{k:"Type",val:"Rounded Rectangle"},{k:"Corner radius",val:"80"},{box:"Regular"},{k:"Width",val:"132"},{k:"Height",val:"44"},{end:1},{box:"Small"},{k:"Width",val:"138"},{k:"Height",val:"36"},{end:1}].concat(SKC)};
+DOCS["fixed-buttons"].skel={html:`<div><span class="ch">With Info</span><div class="skfb"><div class="skattr">${sk("16px",16,4)}${sk("92px",16,4)}</div><div class="skdiv"></div>${sk("100%",44,80)}</div></div>`,
+ rows:[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Padding",val:"16"},{k:"Gap",val:"16"},{k:"Top border",val:"1",note:"BorderDefault"},{box:"Info icon"},{k:"Size",val:"16 \u00d7 16"},{k:"Corner radius",val:"4"},{k:"Gap to text",val:"8"},{end:1},{box:"Info text"},{k:"Size",val:"92 \u00d7 16"},{k:"Corner radius",val:"4"},{end:1},{box:"Button"},{k:"Width",val:"Fill"},{k:"Height",val:"44"},{k:"Corner radius",val:"80"},{end:1}].concat(SKC)};
+["regular-button","fixed-buttons"].forEach(k=>DOCS[k].behHtml+=SKB);
+const skRows=rows=>rows.map(r=>r.box?`<div class="vbox"><div class="vt">${r.box}</div>`:r.end?"</div>":r.h?`<h3>${r.h}</h3>`:`<div class="prow"><span class="k">${r.k}</span><span class="v">${r.val}${r.note?`<i>${r.note}</i>`:""}</span></div>`).join("");
 let DOC=null,insA,insB,play,ps={},UC=[],pplat="iOS";
 
 /* Interact: the same component, live, with its properties open */
@@ -680,6 +705,7 @@ function setDoc(id){
   document.querySelectorAll(".rail li[data-doc]").forEach(li=>li.classList.toggle("on",li.dataset.doc===d.id));
   $("docSum").innerHTML=d.sum.map(x=>`<li>${x}</li>`).join("");
   $("docBeh").innerHTML=d.behHtml;$("docLog").innerHTML=d.logHtml;$("propHead").innerHTML=`<th>iOS: ${d.ios}</th><th>Android: ${d.android}</th>`;$("docProps").innerHTML=d.propsHtml;$("propFoot").textContent=d.propsFoot;
+  $("sec-skel").hidden=!d.skel;if(d.skel){$("skelStage").innerHTML=d.skel.html;$("skelProps").innerHTML=skRows(d.skel.rows)}
   $("pbiSel").innerHTML=d.pbis.map(i=>`<option value="${i}">${i}</option>`).join("");$("pbiSum").textContent=d.pbiSum;
   if(PBI.doc!==d.id)PBI=PBIS[d.pbis[0]];
   ps=Object.assign({},d.defaults);renderCtl();
@@ -693,7 +719,7 @@ const cur=()=>view==="pbi"?uiB:ui;
 function applyUi(){
   /* each view keeps its own choice of theme and size */
   const set=(x,theme,size)=>{if(theme==="casino")x.dataset.theme="casino";else delete x.dataset.theme;if(size==="kiosk")x.dataset.size="kiosk";else delete x.dataset.size};
-  [$("playStage"),$("inspA").querySelector(".stage"),...document.querySelectorAll("#allView .ucst")].forEach(x=>set(x,ui.theme,ui.size));[$("inspB").querySelector(".stage"),...document.querySelectorAll("#pbiView .ucst")].forEach(x=>set(x,uiB.theme,uiB.size));
+  [$("playStage"),$("skelStage"),$("inspA").querySelector(".stage"),...document.querySelectorAll("#allView .ucst")].forEach(x=>set(x,ui.theme,ui.size));[$("inspB").querySelector(".stage"),...document.querySelectorAll("#pbiView .ucst")].forEach(x=>set(x,uiB.theme,uiB.size));
   document.querySelectorAll("[data-theme-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.themeSet===cur().theme)));
   document.querySelectorAll("[data-size-set]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.sizeSet===cur().size)));
   insA.refresh();insB.refresh();
@@ -707,7 +733,7 @@ const ADO_BASE="https://dev.azure.com/carnivalcruiselines/GT%20HUB%20Too";
 function fillPbi(){
   $("pbiTitle").textContent=PBI.title;$("pbiNum").textContent="PBI "+PBI.pbi;$("goAdo").href=ADO_BASE+"/_workitems/edit/"+PBI.pbi;
   const ic=`<span class="dv mi" aria-hidden="true">${PBI.platform==="iOS"?"apple":"android"}</span>`;
-  $("pbiMeta").innerHTML=`<span class="chip upcoming">Upcoming</span><span class="chip plat">${ic}Platform: ${PBI.platform}</span><span class="chip">Team: ${PBI.team}</span>`;
+  $("pbiMeta").innerHTML=`<span class="st up on"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>UPCOMING</span><span class="chip plat">${ic}${PBI.platform}</span><span class="chip">Team: ${PBI.team}</span>`;
   document.querySelectorAll(".pbiplat").forEach(x=>x.innerHTML=PF[PBI.platform]);
   $("pbiSel").value=String(PBI.pbi);
 }
