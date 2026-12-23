@@ -610,7 +610,8 @@ function mountComposite(host,doc,modern){
     if(st.sel!=null){const b=box(mnts[st.sel]);add("sel",b.x,b.y,b.w,b.h);add("bdg",b.x+b.w/2,b.y+b.h+12,null,null,"Fill \u00d7 "+Math.round(b.h))}
     if(!hk)return;
     (st.sel!=null?[st.sel]:mnts.map((m,i)=>i)).forEach(i=>{const bs=btns(i).map(box);
-      if(hk==="rad"||hk==="btn")bs.forEach(b=>add("hl ol",b.x-4,b.y-4,b.w+8,b.h+8));
+      if(hk==="w"){const b=box(mnts[i].firstElementChild||mnts[i]);add("ms h",b.x,b.y+b.h+4,b.w,10)}
+      else if(hk==="rad"||hk==="btn")bs.forEach(b=>add("hl ol",b.x-4,b.y-4,b.w+8,b.h+8));
       else if(hk==="gap")for(let a=0;a<bs.length-1;a++){const p=bs[a],n=bs[a+1];
         if(n.x>=p.x+p.w-1)add("hl",p.x+p.w,Math.min(p.y,n.y),n.x-p.x-p.w,Math.max(p.h,n.h));
         else if(n.y>=p.y+p.h-1)add("hl",p.x,p.y+p.h,p.w,n.y-p.y-p.h)}
@@ -671,7 +672,7 @@ const DOCS={
   behHtml:D.bg_beh,logHtml:D.bg_log,propsHtml:D.bg_props,propsFoot:"The gap between the buttons is 8 in every layout. Side by side shows only the first two buttons of the list.",
   usecases:BG_UC,pbis:[2491629,2491630],grid:{cols:2,items:BG_UC},
   pbiSum:"The gap between the buttons moves from a fixed 8 to the spacing scale. The buttons are Regular Buttons, already updated in their own PBI. The layouts and the behavior of the group do not change.",
-  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},modern?{k:"Gap",val:"Spacing2XS",chg:true,was:"8",hl:"gap"}:{k:"Gap",val:"8",hl:"gap"}];
+  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill",hl:"w"},modern?{k:"Gap",val:"Spacing2XS",chg:true,was:"8",hl:"gap"}:{k:"Gap",val:"8",hl:"gap"}];
     if(s&&s.layoutType==="sideBySidePartial")r.push({h:"Buttons"},{k:"First",val:"Hug",note:"min 112"},{k:"Second",val:"Fill"});
     if(s&&s.layoutType==="sideBySideEqual")r.push({h:"Buttons"},{k:"Each",val:"Fill",note:"equal widths"});
     if(s&&s.layoutType==="stacked")r.push({h:"Buttons"},{k:"Each",val:"Fill"});
@@ -697,7 +698,7 @@ const DOCS={
   behHtml:D.fb_beh,logHtml:D.fb_log,propsHtml:D.fb_props,propsFoot:"On iOS the layout comes from which of infoLabel, toggleLabel or checkboxLabel is set. On Android it comes from type.",
   usecases:FB_UC,pbis:[2498912,2498934],grid:{cols:2,items:FB_UC},
   pbiSum:"The padding and the gaps of the bar move from fixed values to the spacing scale. The buttons are Regular Buttons, already updated in their own PBI. The behavior of the bar does not change.",
-  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill"},{k:"Top border",val:"1",note:"BorderDefault"},{h:"Padding"},modern?{k:"All sides",val:"SpacingMD",chg:true,was:"16",hl:"pad"}:{k:"All sides",val:"16",hl:"pad"}];
+  rows:(s,modern)=>{const r=[{h:"Layout"},{k:"Width",val:"Fill",hl:"w"},{k:"Top border",val:"1",note:"BorderDefault"},{h:"Padding"},modern?{k:"All sides",val:"SpacingMD",chg:true,was:"16",hl:"pad"}:{k:"All sides",val:"16",hl:"pad"}];
     if(!s||s.secondary||s.stacked)r.push({h:"Buttons"},modern?{k:"Gap",val:"Spacing2XS",chg:true,was:"8",hl:"gap"}:{k:"Gap",val:"8",hl:"gap"});
     if(s&&(s.content==="info"||s.content==="checkbox"))r.push({h:"Content above"},modern?{k:"Gap to divider",val:"SpacingMD",chg:true,was:"16"}:{k:"Gap to divider",val:"16"},{k:"Divider",val:"1",note:"BorderDefault"});
     if(s&&s.content==="toggle")r.push({h:"Content above"},modern?{k:"Text row",val:"SpacingMD",note:"top and bottom",chg:true,was:"16"}:{k:"Text row",val:"16",note:"top and bottom"},{k:"Divider",val:"1",note:"BorderDefault"});
