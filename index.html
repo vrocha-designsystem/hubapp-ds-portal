@@ -46,9 +46,14 @@ html[data-mode="dark"] .pbisel select,html[data-mode="dark"] .insp select{backgr
 .rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rail li{padding:8px 12px;border-radius:9999px;color:var(--doc-content-alternate)}
 .rail li.lk{padding:0}
-.rail li.lk a{display:block;padding:8px 12px;border-radius:9999px;color:inherit;font-weight:inherit;text-decoration:none}
+.rail li.lk a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;border-radius:9999px;color:inherit;font-weight:inherit;text-decoration:none}
 .rail li.lk:not(.on) a:hover{background:var(--doc-subtle)}
-.rail li.on{background:var(--doc-surface-primary);color:var(--doc-content-inverse);font-weight:700}
+.rail li.on{background:var(--doc-subtle);color:var(--doc-content-default);font-weight:700}
+/* status of the component next to its name: Available (in code, nothing pending) or Upcoming (a PBI is open) */
+.rst{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;box-sizing:border-box;border-radius:9999px;border:1px solid transparent}
+.rst svg{width:12px;height:12px;display:block}
+.rst.av{background:var(--st-incode-bg);color:var(--st-incode)}
+.rst.up{background:var(--st-soon-bg);color:var(--st-soon);border:1px dashed var(--st-soon-line)}
 .rail .note{font-size:12px;color:var(--doc-content-alternate);margin:0;padding:0}
 main{padding:32px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;gap:24px;min-width:0}
 .shell.norail{grid-template-columns:minmax(0,1fr)}
@@ -782,6 +787,11 @@ ucHost.addEventListener("click",e=>{const c=e.target.closest("[data-uc-copy]"),o
   if(c){const row=c.closest(".uc");say(row.querySelector(".said"),row.querySelector("pre").textContent,"Copied")}
   else if(o){ps=Object.assign({},DOC.defaults,UC[+o.dataset.ucOpen].state);syncPlay();setTab("overview");$("playStage").scrollIntoView({block:"center"})}});
 /* draws the whole page for one component */
+const RST={av:['Available: in code, nothing pending','<path d="M2.2 6l2.5 2.5 5.1-5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
+ up:['Upcoming: a PBI is open','<circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>']};
+document.querySelectorAll(".rail li[data-doc]").forEach(li=>{const d=DOCS[li.dataset.doc],a=li.querySelector("a");if(!d||!a||a.querySelector(".rst"))return;
+  const k=d.pbis&&d.pbis.length?"up":"av",s=document.createElement("span");s.className="rst "+k;s.title=RST[k][0];s.setAttribute("role","img");s.setAttribute("aria-label",RST[k][0].split(":")[0]);
+  s.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true">'+RST[k][1]+'</svg>';const n=document.createElement("span");n.textContent=a.textContent;a.textContent="";a.append(n,s)});
 function setDoc(id){
   const d=DOCS[id]||DOCS["regular-button"];if(d===DOC)return;DOC=d;
   $("docName").textContent=d.name;$("docDesc").textContent=d.desc;
